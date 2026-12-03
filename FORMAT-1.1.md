@@ -101,3 +101,20 @@ counts are subject to the entry budget. Opening validates all dictionary
 entry extents and the index region size. Lookup reads the selected index
 and its value. Full validation checks every dictionary value and index.
 An index outside the dictionary is invalid.
+
+## MAP and SET with scalar identities
+
+MAP (0x12) starts with LENGTH_WIDTH bytes of pair count. Each pair is a
+typed key followed by a typed value, using the same framing as a LIST
+item. Values can be any supported type. SET (0x13) starts with a
+LENGTH_WIDTH-byte element count and uses the typed item framing.
+
+Map keys and set members in this layout are NULL, BOOL, INT, UINT,
+STRING, BYTES, TIMESTAMP or DURATION. Identity includes the logical type.
+Compare strings by exact UTF-8 bytes and BYTES by their exact octets.
+For unsigned integers remove redundant high zero bytes. For signed
+integers and temporal scalars remove redundant high sign-extension
+bytes. Retain one byte for zero and minus one. Duplicate map keys and
+set members are invalid even when their encoded widths differ. Pair
+and element lookup uses zero-based stored order. Canonical ordering of
+all value types and composite keys require further rules.
