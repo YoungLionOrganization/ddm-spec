@@ -219,3 +219,19 @@ the declared target length and consume the complete delta document.
 Structural validation only requires the delta itself. Application requires
 the matching base and digest, validates reconstructed bytes and the target
 digest, and publishes the result at a fresh snapshot path.
+
+## Dynamic and opaque fields
+
+Type 0x1B is a dynamic descriptor in a field registry or record schema.
+Its length-delimited field payload begins with the actual TYPE_WIDTH-byte
+type followed by bytes of that type. The declared field length includes
+the discriminator. A discriminator cannot be another dynamic descriptor.
+Static fields keep their ID, length and payload framing without a type byte.
+
+Type 0x1A is an opaque extension value. Preserve the entire payload in
+the read API and during compatible writing. It has no canonical logical
+representation until its extension identity and comparison rules are known.
+Legacy 1.0 files do not use these type assignments.
+
+StandardDDM 1.1 can also use PackedDDM mode 3 for homogeneous adaptive
+blocks and mode 5 for sequences of records sharing a schema descriptor.
