@@ -1,0 +1,19 @@
+# Bootstrap and StandardDDM field-root candidate
+
+This candidate implements the section 9 worksheet in [the architecture brief](SOURCE.md). The file version in the bytes below is 1.0. The planned C++ library release is v0.1.0. Further profiles, extension framing and registry scoping require versioned grammar decisions before the interoperability release.
+
+## Header
+
+All multibyte integers in this candidate use little-endian order. The 16-octet prefix is the layout in section 6.1. Magic is `44 44 4D 00`, major/minor is `01 00`, profile is `01`, and base flags and root options are zero. Other versions, profiles, flags or root modes produce an unsupported-feature error. Width bytes at offsets 8–12 independently select 1 through 8 octets. The two-byte header length includes the prefix and registry and must fit inside the input.
+
+The registry occupies the entire area from offset 16 to the header end. Its count is LENGTH_WIDTH bytes. Each entry has an ID of ID_WIDTH bytes, a type of TYPE_WIDTH bytes, and a name with a byte length of LENGTH_WIDTH bytes. IDs are unique within this registry. Names are UTF-8, with no implicit terminator or normalization. The candidate recognizes INT (2), UINT (3), STRING (5) and BYTES (6). A different type produces an unsupported-feature error when its value is requested or validated.
+
+## Body and access
+
+The body begins at header length. The field count uses LENGTH_WIDTH bytes. A field consists of ID, payload byte length and those payload bytes. The field ID must resolve in the registry and occur at most once in the body. Full validation consumes exactly the declared field count and ends at the source size. A lookup may stop at its target. It validates the structural boundaries of earlier entries and skips their payload bytes.
+
+INT is a nonempty little-endian two's complement byte string. UINT is a nonempty little-endian magnitude. The read API exposes every byte of either integer along with its logical type, including inputs wider than eight bytes. STRING permits embedded zero and requires valid UTF-8, including only Unicode scalar values. BYTES is uninterpreted and may be empty.
+
+Readers apply caller-configured header, entry-count and individual value limits. Validate lengths against the remaining source before reading or allocating. Failure to produce a complete span reports truncation, duplicate or unresolved IDs report invalid structure, and budget failures report a resource limit. The reader reports absolute file offsets for these diagnostics.
+
+Candidate fixture: [STD-FIELD-001](https://github.com/YoungLionOrganization/ddm-conformance/blob/test/v0.1.0-standard-field/fixtures/standard-field.md).
