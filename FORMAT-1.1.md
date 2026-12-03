@@ -24,3 +24,25 @@ relative envelope order when re-encoding without an explicit request to
 discard it. An empty feature sequence is valid. All existing profile
 payload rules remain applicable when optional unknown feature envelopes
 are present.
+
+## Nested StandardDDM values
+
+LIST (0x11) and TUPLE (0x14) bodies start with LENGTH_WIDTH bytes of
+element count. Each item is TYPE_WIDTH bytes of logical type, LENGTH_WIDTH
+bytes of byte length and the payload. LIST and TUPLE share the framing and
+preserve their distinct logical identities.
+
+RECORD (0x10) bodies start with LENGTH_WIDTH bytes of field count. Each
+field is ID_WIDTH bytes of field ID, LENGTH_WIDTH bytes of byte length and
+the payload. The current document's field registry supplies each field
+type. Each ID must be declared and may occur once in a record. The same
+registry may therefore declare fields used only in nested records.
+
+UNION (0x19) carries one typed item encoded as in a LIST, without a count.
+Its discriminator is the item's TYPE_WIDTH value.
+
+Each nested value must consume its bounded payload exactly. A child extent
+cannot cross the enclosing value boundary even when bytes remain in the
+file. A caller-configured nesting limit and nested element budget apply
+to recursively validated values. Lookup by ordinal is zero-based. A
+missing position or record field returns absence.
