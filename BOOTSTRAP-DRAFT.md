@@ -17,3 +17,24 @@ INT is a nonempty little-endian two's complement byte string. UINT is a nonempty
 Readers apply caller-configured header, entry-count and individual value limits. Validate lengths against the remaining source before reading or allocating. Failure to produce a complete span reports truncation, duplicate or unresolved IDs report invalid structure, and budget failures report a resource limit. The reader reports absolute file offsets for these diagnostics.
 
 Candidate fixture: [STD-FIELD-001](https://github.com/YoungLionOrganization/ddm-conformance/blob/test/v0.1.0-standard-field/fixtures/standard-field.md).
+
+## StandardDDM list-root candidate
+
+Root options byte 1 selects a list. The header registry must be empty and its
+zero count still occupies LENGTH_WIDTH bytes. Start the body at header length.
+The body begins with a one-byte mode followed by an element count of
+LENGTH_WIDTH bytes. In mode 0 each element carries TYPE_WIDTH bytes of type,
+LENGTH_WIDTH bytes of byte length, then its value. Mode 1 carries one shared
+TYPE_WIDTH-byte type after the count and repeats byte length and value per
+element. Mode 2 carries the shared type and a LENGTH_WIDTH-byte, nonzero
+stride after the count and then consecutive values of that width. Mode 2
+derives element offsets by stride and must fit exactly within the file.
+Other modes are reserved in this candidate.
+
+Validate every element and require exact end of input during full validation.
+A lookup by zero-based index validates the chosen payload. Sequential layouts
+scan earlier framing without interpreting earlier payloads. A request for an
+index at or above the declared count returns absence. The entry budget applies
+to the declared element count, and the per-value budget applies to each
+value requested or validated. The payload rules for the four candidate types
+are shared with field roots.
