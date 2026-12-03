@@ -6,9 +6,10 @@
 |---|---|---|
 | First reader release | Owner-approved | StandardDDM, SchemaDDM and PackedDDM are jointly mandatory. Publish a result for each profile. A reader claiming only a subset needs to identify that subset. |
 | Layout coverage | Owner-approved | Every layout listed for those three profiles belongs in the first reader suite. Include block-adaptive packed sequences, sparse optional schema records and overflow-dependent layouts. |
-| Mixed-profile files | Open | Supporting multiple profiles per file is a project invariant. Decide whether reading their container is required for the initial reader claim or has a separate claim. Use a file with independently scoped widths as the decisive case. |
+| Mixed-profile files | Owner-approved | The initial reader claim includes a ContainerDDM file carrying all three required profiles with local widths and registries and cross-section references. |
+| Reader access | Owner-approved | Open file and memory sources without reading all value bytes. Read fields and elements on demand and expose whole-document validation separately. |
 | Bootstrap and identifier allocations | Draft | Evaluate the 16-byte prefix against extended profile IDs, feature negotiation, directory discovery and large headers. Freeze numeric assignments alongside versioned vectors. |
-| Writer claims | Open | Define which layouts a writer must produce and how to advertise that support. Reader coverage alone does not answer this question. |
+| v0.1.0 writer scope | Owner-approved | The existing byte-level BinaryWriter remains available. The first release claim covers document reading. |
 
 ## Responses to the architecture review in section 69
 
