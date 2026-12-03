@@ -161,3 +161,21 @@ is verified before returning bytes or decompressing. Zstd output must
 match the declared logical length. Unknown codecs and unavailable Zstd
 providers are distinguishable from checksum failures. A range read may
 cross chunks and may return an empty range at the logical end.
+
+## Authenticated ContainerDDM sections
+
+For a 1.1 ContainerDDM directory, bit 0 of the flags byte marks a required
+section and bit 1 marks an AES-256-GCM section. Other bits are reserved.
+An encrypted section extent consists of an eight-byte little-endian key
+ID, a 12-byte nonce, a 16-byte authentication tag, and ciphertext. The
+ciphertext decrypts to a complete child document. Its size equals the
+logical child size. The parent profile and section ID are stable during
+relocation, and the encrypted child retains its own header and registry.
+
+Authenticate 26 bytes of associated data in this order: the ASCII bytes
+`DDM1SECT`, eight little-endian bytes of section ID, the one-byte child
+profile, its complete flags byte, and eight little-endian bytes of key ID.
+The key ID resolves through the caller's key provider. Verify the tag
+before parsing or exposing any child bytes. Missing providers, missing
+keys, and invalid tags produce distinct errors. Failures during validation
+against encrypted child bytes are anchored at the stored section offset.
