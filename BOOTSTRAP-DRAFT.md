@@ -89,3 +89,24 @@ each record starts with its own LENGTH_WIDTH-byte byte length. The fields
 must consume that record body exactly. Field IDs and types appear only in
 the descriptor. This candidate covers fixed and inline variable records.
 Additional layouts receive distinct framing rules.
+
+## Mixed-profile ContainerDDM candidate
+
+Profile 0x14 with root options 0 is a container. The bootstrap registry is
+empty. Its body starts with a LENGTH_WIDTH-byte section count, then the
+directory. Each entry contains ID_WIDTH bytes of section ID, one byte of
+profile ID, one required flag byte (0 optional, 1 required), OFFSET_WIDTH
+bytes of absolute offset relative to this container, and LENGTH_WIDTH bytes
+of stored length. Section IDs are unique. Entries are sorted by ascending
+offset. Extents are contiguous, start immediately after the last directory
+entry, and end at the container size. Each extent is nonempty.
+
+Known sections each contain a complete DDM file with its own bootstrap,
+widths and registry. Its internal offsets are relative to its own start.
+Opening a container validates the directory. Selecting a section opens
+its bounded file and verifies that its profile agrees with the directory.
+Full validation visits all known sections, skips unknown optional sections
+and rejects unknown required sections. Enforce a configurable container
+nesting limit. Diagnostic locations are relative to the document on which
+the API operation was called. Cross-section references and transformed
+sections require additional grammar.
