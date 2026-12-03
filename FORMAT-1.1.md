@@ -46,3 +46,23 @@ cannot cross the enclosing value boundary even when bytes remain in the
 file. A caller-configured nesting limit and nested element budget apply
 to recursively validated values. Lookup by ordinal is zero-based. A
 missing position or record field returns absence.
+
+## Additional scalar values
+
+FLOAT (0x04) encodes IEEE 754 binary32 or binary64 in little-endian order.
+The enclosing extent selects the representation from exactly four or
+eight bytes. Preserve bit patterns on read, including zero sign, subnormal
+values, infinities and NaNs. A stored FLOAT payload has no implied arithmetic
+or rounding operation.
+
+DECIMAL (0x07) is exact coefficient times ten to the power of exponent.
+Encode a LENGTH_WIDTH-byte coefficient byte count, a signed two's complement
+coefficient, a LENGTH_WIDTH-byte exponent byte count, and a signed two's
+complement exponent. Both integers are nonempty, arbitrary-width and
+little-endian. The decimal's extent ends after its exponent. Reading raw
+parts preserves scale and sign extension.
+
+TIMESTAMP (0x08) encodes a signed arbitrary-width two's complement nanosecond
+offset from 1970-01-01T00:00:00Z on the POSIX timeline, without leap seconds.
+DURATION (0x09) encodes a signed arbitrary-width two's complement count of
+nanoseconds. Both use little-endian bytes and allow negative values.
