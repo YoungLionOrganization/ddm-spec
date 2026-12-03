@@ -179,3 +179,26 @@ The key ID resolves through the caller's key provider. Verify the tag
 before parsing or exposing any child bytes. Missing providers, missing
 keys, and invalid tags produce distinct errors. Failures during validation
 against encrypted child bytes are anchored at the stored section offset.
+
+## Canonical value bytes
+
+A canonical value is framed by a one-byte logical type and an unsigned
+eight-byte little-endian body length. The body of a NULL, BOOL, STRING or
+BYTES value retains its validated bytes. Normalize INT, UINT, TIMESTAMP
+and DURATION using their minimal width while retaining one byte. A FLOAT
+uses little-endian binary64, with a single quiet NaN bit pattern
+0x7ff8000000000000 and positive zero for either sign of zero.
+
+A DECIMAL stores the minimal signed coefficient and exponent, each
+preceded by its canonical eight-byte little-endian length. Remove decimal
+trailing zero digits from the coefficient and increase the exponent to
+match. Encode zero as coefficient and exponent zero.
+
+A composite starts with an eight-byte little-endian element count.
+LIST, TUPLE and UNION keep their order and canonicalize each child.
+RECORD sorts by numeric field ID, which precedes its canonical value as
+an eight-byte little-endian ID. MAP sorts pairs by lexicographic
+canonical key bytes. SET sorts by canonical member bytes. Both contain
+canonical values including their own type and length framing. A MAP
+count counts pairs. REFERENCE values require a separate identity context
+and have no canonical value bytes in this revision.
