@@ -110,3 +110,12 @@ and rejects unknown required sections. Enforce a configurable container
 nesting limit. Diagnostic locations are relative to the document on which
 the API operation was called. Cross-section references and transformed
 sections require additional grammar.
+
+### Section-root references
+
+REFERENCE type 0x15 has a payload of exactly REF_WIDTH little-endian bytes
+containing a section ID in the immediate enclosing container. The target
+must be a known section in that directory. The reference identifies a
+section root through its stable ID, independently of its physical offset.
+Full validation checks ID resolution but does not recursively follow value
+references. Cycles therefore do not cause recursive validation.
