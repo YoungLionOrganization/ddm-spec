@@ -38,3 +38,19 @@ index at or above the declared count returns absence. The entry budget applies
 to the declared element count, and the per-value budget applies to each
 value requested or validated. The payload rules for the four candidate types
 are shared with field roots.
+
+## PackedDDM scalar sequence candidate
+
+PackedDDM uses bootstrap profile 3 and list root options 1. Its registry is
+empty. Modes 1 and 2 use the same shared type and payload framing as
+StandardDDM lists. Mode 3 carries the total element count, shared type and
+a LENGTH_WIDTH-byte block count. Each block is encoded as its LENGTH_WIDTH-byte
+element count, LENGTH_WIDTH-byte stride and contiguous fixed-width payload.
+The count and stride of a block are both positive. Blocks must sum to the
+declared total count and consume the file exactly. An empty sequence has
+zero blocks. Apply the entry budget to both block and element counts.
+
+When opening, readers validate block descriptors and ranges without
+decoding their payloads. The logical index resolves to a block and a
+zero-based offset within the block. No type or length is repeated per
+element. Fixed record arrays will use schema descriptors described separately.
