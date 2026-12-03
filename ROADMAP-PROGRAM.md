@@ -1,14 +1,10 @@
-# DDM program yol haritası
+# DDM program roadmap
 
-İlk teslim beş deponun belgeleridir. Aşağıdaki aşamalar geliştirme sırasını gösterir. İlk okuyucu sürümünün kabulü üç profilin tüm düzenlerine bağlıdır. Daha geç aşamaya yazılmış bir encoding bu düzenlerden biri için gerekliyse o düzenin testinden önce tamamlanır.
+The eleven phases retain the scope and sequence of the master brief. Work that a mandatory layout depends on must be ready before claiming support for that layout. For example, a block-adaptive PackedDDM reader draws on the encoding work in phase 4. Implementation order and release eligibility are tracked separately.
 
-Bütün sistemi aynı anda yüzeysel olarak gerçekleştirmeye çalışma.
-
-Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
+Dependencies run from a versioned format rule to a reviewed fixture and then to implementation evidence. Database and runtime milestones also depend on stable identity, error and resource-limit contracts.
 
 ## Phase 1 — Specification Foundation
-
-**Aşama kabul ölçütü.** Header ve registry örnekleri byte düzeyinde elle çözümlenir.
 
 - Terminology.
 - Logical type model.
@@ -22,22 +18,26 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - Resource limits.
 - Error model.
 
-## Phase 2 — Binary Core
+**Participants:** spec, conformance.
 
-**Aşama kabul ölçütü.** Pozitif ve negatif integer sınırları, nested kayıtlar ve kısaltılmış girdiler sınanır.
+**Acceptance evidence.** Hand-decode a file from offset zero. Record the width source, length unit, offset origin, version and failure behavior for each field. Define enough framing to identify, skip or reject unknown features before consuming their payload.
+
+## Phase 2 — Binary Core
 
 - Safe reader.
 - Safe writer.
-- Arbitrary-precision INT ve UINT.
+- Arbitrary-precision INT and UINT.
 - Header parser.
 - Field Registry.
 - StandardDDM.
 - Nested collections.
 - Binary test vectors.
 
-## Phase 3 — Basic Profiles
+**Participants:** core, conformance.
 
-**Aşama kabul ölçütü.** Üç profilin tüm düzenleri için gramer ve bağımsız okuma vakası eşlenir.
+**Acceptance evidence.** Decode static fields, signed/unsigned boundaries and nested collections. Include integers beyond 64 bits, empty versus missing values and a truncated nested item. Record bytes consumed and the logical result.
+
+## Phase 3 — Basic Profiles
 
 - SchemaDDM.
 - PackedDDM.
@@ -48,9 +48,11 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - Offset tables.
 - Width tables.
 
-## Phase 4 — Advanced Encoding
+**Participants:** core, spec, conformance.
 
-**Aşama kabul ölçütü.** Her encoding için ters dönüşüm ve uygunsuz parametre testi geçer.
+**Acceptance evidence.** Compare logical results across StandardDDM, SchemaDDM and PackedDDM. Publish positive and negative cases for each mandatory layout. Include three-byte widths, a sparse schema record and a width transition between packed blocks.
+
+## Phase 4 — Advanced Encoding
 
 - Dictionary.
 - RLE.
@@ -61,9 +63,11 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - Sparse encoding.
 - Canonical encoding.
 
-## Phase 5 — Storage Foundation
+**Participants:** core, conformance.
 
-**Aşama kabul ölçütü.** Relocation sonrasında referans ve snapshot kapsamı doğrulanır.
+**Acceptance evidence.** Demonstrate lossless decoding for each permitted codec/layout combination. Test malformed dictionary indexes, runs that exceed the advertised count and mismatched block extents. Record canonical equality separately from physical byte equality.
+
+## Phase 5 — Storage Foundation
 
 - Section manager.
 - Stable references.
@@ -74,9 +78,11 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - Chunking.
 - Overflow storage.
 
-## Phase 6 — Database Core
+**Participants:** core, spec.
 
-**Aşama kabul ölçütü.** Yeniden açılan katalogdan aynı kayıtlar okunur.
+**Acceptance evidence.** Relocate a growing value while retaining object identity. Read an older snapshot, follow a lazy reference within its lifetime and compare mapped and buffered reads. Check that a truncated overflow target fails within the owning section.
+
+## Phase 6 — Database Core
 
 - Database catalog.
 - Page Manager.
@@ -86,9 +92,11 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - Primary index.
 - Basic CRUD.
 
-## Phase 7 — Transactions
+**Participants:** db, core.
 
-**Aşama kabul ölçütü.** Crash sonrası WAL tekrar oynatma ve indeks tutarlılığı kanıtlanır.
+**Acceptance evidence.** Create, update, reopen and query records through a catalog and a primary index. Compare the indexed results with a full scan after variable-length growth and page reuse.
+
+## Phase 7 — Transactions
 
 - JournalDDM.
 - WAL.
@@ -99,9 +107,11 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - Crash testing.
 - Secondary indexes.
 
-## Phase 8 — Query Engine
+**Participants:** db, conformance.
 
-**Aşama kabul ölçütü.** Aynı sorgu alternatif planlarda aynı sonucu verir.
+**Acceptance evidence.** Inject process termination across WAL, flush, publication and checkpoint boundaries. Reopen each copy twice. Verify acknowledged commits under the declared durability policy, index consistency, and visibility for concurrent snapshots.
+
+## Phase 8 — Query Engine
 
 - Lexer.
 - Parser.
@@ -114,9 +124,11 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - Joins.
 - Explain plans.
 
-## Phase 9 — Advanced Storage Engines
+**Participants:** db.
 
-**Aşama kabul ölçütü.** Her yeni motor için ortak veri kümesiyle doğruluk ve maliyet raporu çıkarılır.
+**Acceptance evidence.** Execute equivalent indexed and scan plans for the same snapshot. Cover empty groups, null predicates, joins and nested field lookup. Capture the explain output so a result mismatch can be traced to binding, planning or execution.
+
+## Phase 9 — Advanced Storage Engines
 
 - ColumnarDDM.
 - Columnar engine.
@@ -129,9 +141,11 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - TensorDDM.
 - SparseDDM.
 
-## Phase 10 — Runtime
+**Participants:** db, core.
 
-**Aşama kabul ölçütü.** Doğrulayıcı, capability ve bütçe testleri geçer.
+**Acceptance evidence.** For each engine compare against a simple logical reference result. Measure column projection, point lookup, sorted range scan, graph traversal and time-range access on published workloads. Document compaction and storage costs.
+
+## Phase 10 — Runtime
 
 - Function Registry.
 - FunctionRef.
@@ -143,11 +157,13 @@ Her aşamada çalışan, test edilmiş ve belgelenmiş bir temel oluştur.
 - Capability model.
 - Portable functions.
 
-FunctionRef ve runtime metadata'sı Phase 1 specification'ında göz önünde bulundurulmalıdır. Tam execution engine'in daha sonra geliştirilmesi buna engel değildir.
+Account for FunctionRef and runtime metadata in the Phase 1 specification, even if the full execution engine is developed later.
 
-## Phase 11 — Tooling ve Stabilization
+**Participants:** runtime, spec.
 
-**Aşama kabul ölçütü.** Platform sonuçları, benchmark yöntemi ve gerçek bileşen durumları yayımlanır.
+**Acceptance evidence.** Verify instructions and dependencies before an explicit invocation. Demonstrate that opening a file carrying a function has no execution side effect. Exercise denied capabilities, invalid branch targets and budget exhaustion.
+
+## Phase 11 — Tooling and Stabilization
 
 - Analyzer.
 - Optimizer.
@@ -160,9 +176,10 @@ FunctionRef ve runtime metadata'sı Phase 1 specification'ında göz önünde bu
 - Conformance tests.
 - Documentation.
 
----
+**Participants:** all five repositories.
 
+**Acceptance evidence.** Pin the spec, suite and implementation revisions. Publish platform results, compatibility claims, measured performance and known gaps per component. Track specification-only items, extension points and implemented features separately.
 
-## İlerleme takibi
+## Reporting progress
 
-Aşama kapanırken ilgili repo, sürüm, commit ve doğrulama raporunu buraya bağla. Açık karara bağımlı işler karar günlüğünü referans alır. Performans karşılaştırmasında veri kümesini, donanımı, sürümleri, ölçülen gecikmeyi, throughput ve bellek kullanımını bildir.
+At closure, link the exact rule, implementation commit, fixture revision and result. Record outstanding work and the next dependent milestone. A benchmark entry includes hardware, data distribution, measured operation and memory footprint. A support claim cites the exact profile and version.
