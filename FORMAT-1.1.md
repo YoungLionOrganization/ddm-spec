@@ -144,3 +144,20 @@ end offset. Offsets are relative to the beginning of the variable data.
 The first is zero, offsets are monotone, and the last equals the data
 length. Interpret values in descriptor order within each group. Equal
 offsets represent an empty payload of the field's declared type.
+
+## Chunked BlobDDM
+
+Profile 0x10 with list root option 1 and mode 10 holds a BYTES resource.
+The registry is empty. A LENGTH_WIDTH-byte chunk count follows the mode.
+Each chunk has one codec byte, LENGTH_WIDTH bytes of stored length,
+LENGTH_WIDTH bytes of logical length, four little-endian bytes of CRC32C
+over the stored bytes, then the stored payload. The codec is 0 for raw
+bytes and 1 for a single Zstd frame. Both lengths are positive. Raw
+lengths are equal. A zero-chunk blob is empty.
+
+Readers index chunk extents on opening without reading their contents.
+Each touched chunk is bounded by the configured value budget and its CRC
+is verified before returning bytes or decompressing. Zstd output must
+match the declared logical length. Unknown codecs and unavailable Zstd
+providers are distinguishable from checksum failures. A range read may
+cross chunks and may return an empty range at the logical end.
