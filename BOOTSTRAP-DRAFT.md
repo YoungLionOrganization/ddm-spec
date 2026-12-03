@@ -129,3 +129,16 @@ root. Directory order is field section then list section. Each component
 uses the widths and metadata in its own header. Either component may
 contain zero entries. The mixed-root field and index APIs address the
 corresponding components independently.
+
+### Nullable and optional SchemaDDM records
+
+SchemaDDM mode 6 extends mode 5. Each field descriptor ends with a flags
+byte. Bit 0 permits omission and bit 1 permits NULL. Other bits are
+unsupported. Every record carries a length envelope regardless of field
+widths. Its body begins with ceil(field count / 8) presence bytes and the
+same number of validity bytes. Bits follow descriptor order, low bit first.
+A missing field must permit omission and have a clear validity bit. A
+present field with a clear validity bit must permit NULL. Both forms omit
+physical field data. An explicit null returns a typed NULL. An omitted
+field returns absence. Present valid fields use the same fixed or inline
+payload framing as mode 5.
