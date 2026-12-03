@@ -118,3 +118,17 @@ bytes. Retain one byte for zero and minus one. Duplicate map keys and
 set members are invalid even when their encoded widths differ. Pair
 and element lookup uses zero-based stored order. Canonical ordering of
 all value types and composite keys require further rules.
+
+## SchemaDDM defaults
+
+Mode 7 under SchemaDDM extends the mode 6 descriptor and presence/validity
+record framing. Descriptor flag bit 2 declares a default and requires the
+optional bit to be set. After the flags, a default consists of LENGTH_WIDTH
+bytes of byte length and one value of the field's declared logical type.
+The field's physical width applies to present record values. The default
+is independently length-delimited in metadata. A reader validates default
+metadata during opening.
+
+Raw access keeps an absent field absent. Resolved access using the
+descriptor's schema identity and revision substitutes the default only
+for an absent field in an existing record. A present NULL is unchanged.
