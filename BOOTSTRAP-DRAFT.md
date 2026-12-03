@@ -119,3 +119,13 @@ must be a known section in that directory. The reference identifies a
 section root through its stable ID, independently of its physical offset.
 Full validation checks ID resolution but does not recursively follow value
 references. Cycles therefore do not cause recursive validation.
+
+## StandardDDM mixed root
+
+StandardDDM root option 2 uses an empty file registry and the same bounded
+directory framing as a container with exactly two entries. Section 0 is a
+required StandardDDM field root. Section 1 is a required StandardDDM list
+root. Directory order is field section then list section. Each component
+uses the widths and metadata in its own header. Either component may
+contain zero entries. The mixed-root field and index APIs address the
+corresponding components independently.
