@@ -79,3 +79,13 @@ bounded by the configured entry budget. Opening requires scanning the
 run descriptors and extents. Index lookup decodes only the run payload
 containing the ordinal, and full validation checks each distinct run
 payload once.
+
+## PackedDDM bit-packed UINT sequence
+
+Mode 8 uses the same list prefix with shared type UINT. A one-byte
+bit-width in the range 1–64 follows. Each element occupies that width in
+a contiguous bitstream. Bit 0 of element 0 is the low bit of the first
+byte. Element order and bit order both increase from the low bit toward
+the high bit. The stream has exactly ceil(count × bit-width / 8) bytes.
+Unused high bits of the final byte are zero. Bounds-checked index lookup
+returns the selected value as a minimal, nonempty little-endian UINT.
