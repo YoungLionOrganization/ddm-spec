@@ -1,21 +1,27 @@
-# ddm-spec
+# DDM specification
 
-Standardın sahibi. Tip anlamını, binary grameri, profil sınırlarını ve uyumluluk beyanını sürümlendirir.
+DDM is a language-independent binary data standard and the foundation for a database and a portable function runtime. A logical UINT may occupy one byte in a record and three bytes in a packed column. A reader obtains the type and physical boundaries from the active registry, schema or layout descriptor. Both representations must yield the same logical value.
 
-İlk teslim belgelemedir. Uygulama ve test sonuçları henüz yayımlanmadı.
+## Where to start
 
-- [Repo hedefleri ve kabul ölçütleri](ROADMAP.md)
-- [Teknik dayanaklar](DESIGN.md)
-- [Çalışma kuralları](AGENTS.md)
-- [Program yol haritası](ROADMAP-PROGRAM.md)
+| If you need to… | Read |
+|---|---|
+| Recover the original goals, examples or terminology | [Complete English architecture brief, sections 1–71](SOURCE.md) |
+| Understand the type, framing and compatibility constraints | [Design requirements](DESIGN.md) |
+| Check what has been approved and what remains open | [Architecture decision report](DECISIONS.md) |
+| Find the repository responsible for a requirement | [Coverage and evidence index](COVERAGE.md) |
+| Plan work across the eleven program phases | [Program roadmap](ROADMAP-PROGRAM.md) |
+| Prepare a proposal for the standard | [Specification milestones](ROADMAP.md) and [contribution rules](AGENTS.md) |
 
-- [Özgün 71 bölüm](SOURCE.md)
-- [Gereksinim ve repo eşlemesi](COVERAGE.md)
-- [Onaylanan ve açık kararlar](DECISIONS.md)
+## Project boundaries
 
-## Bileşenler
+The standard owns the meaning of bytes across languages. The C++ reference library owns the behavior of its APIs and tools. Independent fixtures allow an implementation in another language to demonstrate interoperability without linking the reference library. Database durability and explicit function execution have their own contracts and tests.
 
-- C++ referans okuyucu ve yazıcı, registry, encoding, dosya depolama ve CLI araçlarının sahibidir. [ddm-core](https://github.com/YoungLionOrganization/ddm-core)
-- Kalıcı sayfalar, katalog, işlem, recovery, indeks, sorgu dili ve yürütme motorunun sahibidir. [ddm-db](https://github.com/YoungLionOrganization/ddm-db)
-- Fonksiyon metadata’sını doğrulayan, DDM-IR yükleyen ve açık çağrıyla çalıştıran runtime’ın sahibidir. [ddm-runtime](https://github.com/YoungLionOrganization/ddm-runtime)
-- Uygulamadan bağımsız uygunluk vektörleri, beklenen hatalar, birlikte çalışabilirlik ve sürüm kanıtlarının sahibidir. [ddm-conformance](https://github.com/YoungLionOrganization/ddm-conformance)
+| Repository | Deliverable |
+|---|---|
+| [ddm-core](https://github.com/YoungLionOrganization/ddm-core) | Reader, writer, storage primitives, conversion, inspection and command-line tools |
+| [ddm-db](https://github.com/YoungLionOrganization/ddm-db) | Catalog, storage engines, recovery, concurrency and query processing |
+| [ddm-runtime](https://github.com/YoungLionOrganization/ddm-runtime) | Function metadata, IR verification and explicitly authorized execution |
+| [ddm-conformance](https://github.com/YoungLionOrganization/ddm-conformance) | Portable vectors, compatibility evidence and reproducible results |
+
+The brief contains candidate identifiers, layouts and examples. Their final wire assignments require a versioned grammar. The first reader release has two approved scope decisions in the decision report. A specification milestone closes when a second implementer can derive the expected output or error from the published rule and its examples.
