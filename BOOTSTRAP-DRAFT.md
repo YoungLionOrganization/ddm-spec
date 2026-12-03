@@ -6,7 +6,7 @@ This candidate implements the section 9 worksheet in [the architecture brief](SO
 
 All multibyte integers in this candidate use little-endian order. The 16-octet prefix is the layout in section 6.1. Magic is `44 44 4D 00`, major/minor is `01 00`, profile is `01`, and base flags and root options are zero. Other versions, profiles, flags or root modes produce an unsupported-feature error. Width bytes at offsets 8–12 independently select 1 through 8 octets. The two-byte header length includes the prefix and registry and must fit inside the input.
 
-The registry occupies the entire area from offset 16 to the header end. Its count is LENGTH_WIDTH bytes. Each entry has an ID of ID_WIDTH bytes, a type of TYPE_WIDTH bytes, and a name with a byte length of LENGTH_WIDTH bytes. IDs are unique within this registry. Names are UTF-8, with no implicit terminator or normalization. The candidate recognizes INT (2), UINT (3), STRING (5) and BYTES (6). A different type produces an unsupported-feature error when its value is requested or validated.
+The registry occupies the entire area from offset 16 to the header end. Its count is LENGTH_WIDTH bytes. Each entry has an ID of ID_WIDTH bytes, a type of TYPE_WIDTH bytes, and a name with a byte length of LENGTH_WIDTH bytes. IDs are unique within this registry. Names are UTF-8, with no implicit terminator or normalization. The candidate recognizes NULL (0), BOOL (1), INT (2), UINT (3), STRING (5) and BYTES (6). A different type produces an unsupported-feature error when its value is requested or validated.
 
 ## Body and access
 
@@ -54,3 +54,18 @@ When opening, readers validate block descriptors and ranges without
 decoding their payloads. The logical index resolves to a block and a
 zero-based offset within the block. No type or length is repeated per
 element. Fixed record arrays will use schema descriptors described separately.
+
+## Offset-indexed StandardDDM lists
+
+StandardDDM mode 4 adds an offset-indexed homogeneous list. After count and
+shared type, read a validity flag of one byte. Flag 0 means all values are
+present. Flag 1 is followed by ceil(count / 8) validity bytes, low bit first.
+Next read count+1 OFFSET_WIDTH-byte offsets relative to the beginning of
+the following data region. The first offset is zero, offsets are monotone,
+and the last offset equals the data region size. An invalid bit requires
+an empty span and reports a logical NULL. A valid bit with equal offsets
+reports a zero-byte value of the shared type. Zero-byte integer payloads
+remain invalid. Other flag values are unsupported.
+
+For scalar values, NULL has type ID 0 and a zero-byte payload. BOOL has
+type ID 1 and exactly one payload byte of 0 or 1.
