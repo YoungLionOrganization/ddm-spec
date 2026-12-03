@@ -69,3 +69,23 @@ remain invalid. Other flag values are unsupported.
 
 For scalar values, NULL has type ID 0 and a zero-byte payload. BOOL has
 type ID 1 and exactly one payload byte of 0 or 1.
+
+## Schema-directed record sequences
+
+SchemaDDM uses profile 2 and PackedDDM fixed record arrays use profile 3.
+Both select list root 1 and mode 5. The file registry remains empty.
+After the record count, the descriptor carries ID_WIDTH bytes of schema ID,
+LENGTH_WIDTH bytes of schema revision and LENGTH_WIDTH bytes of field count.
+In declaration order, each field has ID_WIDTH bytes of field ID,
+TYPE_WIDTH bytes of logical type, and LENGTH_WIDTH bytes of physical width.
+Field IDs must be unique. Schema ID and revision identify this descriptor.
+
+A positive width gives the exact byte extent. A zero width in SchemaDDM
+selects an inline LENGTH_WIDTH-byte value length. PackedDDM requires a
+positive width for every field. If all widths are positive, a record is
+the concatenation of its fields and the sequence has exact extent
+record count times the sum of field widths. If any field is variable,
+each record starts with its own LENGTH_WIDTH-byte byte length. The fields
+must consume that record body exactly. Field IDs and types appear only in
+the descriptor. This candidate covers fixed and inline variable records.
+Additional layouts receive distinct framing rules.
