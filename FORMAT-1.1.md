@@ -202,3 +202,20 @@ canonical key bytes. SET sorts by canonical member bytes. Both contain
 canonical values including their own type and length framing. A MAP
 count counts pairs. REFERENCE values require a separate identity context
 and have no canonical value bytes in this revision.
+
+## Persistent snapshot deltas
+
+DeltaDDM uses profile 0x0D, list root 1 and mode 11 with an empty registry.
+After the mode, a LENGTH_WIDTH-byte edit count precedes OFFSET_WIDTH-byte
+base and target sizes, a 32-byte SHA-256 base digest, and a 32-byte target
+digest. The digest covers complete stored document bytes. Each edit
+contains OFFSET_WIDTH bytes of base offset, OFFSET_WIDTH bytes of removal
+length, LENGTH_WIDTH bytes of insertion length, and its insertion bytes.
+
+Edits are ordered in base coordinates and cannot overlap. Multiple
+insertion-only edits at the same coordinate preserve directory order.
+All removals fit the declared base. The combined edits produce exactly
+the declared target length and consume the complete delta document.
+Structural validation only requires the delta itself. Application requires
+the matching base and digest, validates reconstructed bytes and the target
+digest, and publishes the result at a fresh snapshot path.
