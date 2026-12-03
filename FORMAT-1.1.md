@@ -235,3 +235,19 @@ Legacy 1.0 files do not use these type assignments.
 
 StandardDDM 1.1 can also use PackedDDM mode 3 for homogeneous adaptive
 blocks and mode 5 for sequences of records sharing a schema descriptor.
+
+## SchemaDDM capacity slots with overflow storage
+
+Mode 9 uses length-delimited records and mode 5 field descriptors. Here
+the descriptor width is inline capacity. An additional one-byte flag
+permits overflow when set to 1. Flag 0 disallows overflow. Each record
+stores its fixed-size slots first, then an overflow tail.
+
+A slot starts with one storage-kind byte, a LENGTH_WIDTH-byte value
+length, and an OFFSET_WIDTH-byte overflow offset. Its inline area
+occupies the declared capacity. Storage kind 0 requires an offset of zero,
+a length no greater than capacity, and zero padding after the inline
+payload. Kind 1 requires overflow permission, length greater than capacity,
+and a zeroed inline area. Its offset is relative to the beginning of the
+tail. Overflow regions are contiguous in field order and consume the
+tail exactly. The record byte length bounds slots and overflow.
