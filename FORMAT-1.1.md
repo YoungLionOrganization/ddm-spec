@@ -66,3 +66,16 @@ TIMESTAMP (0x08) encodes a signed arbitrary-width two's complement nanosecond
 offset from 1970-01-01T00:00:00Z on the POSIX timeline, without leap seconds.
 DURATION (0x09) encodes a signed arbitrary-width two's complement count of
 nanoseconds. Both use little-endian bytes and allow negative values.
+
+## PackedDDM run-length encoded sequence
+
+Mode 7 keeps the PackedDDM list prefix: one mode byte, a LENGTH_WIDTH-byte
+total logical count, and one shared TYPE_WIDTH-byte logical type. A
+LENGTH_WIDTH-byte run count follows. Each run contains a LENGTH_WIDTH-byte
+repeat count, a LENGTH_WIDTH-byte payload byte length, and one value.
+A repeat count must be positive. Repeat counts must sum exactly to the
+logical count. Runs must consume the payload exactly. Both counts are
+bounded by the configured entry budget. Opening requires scanning the
+run descriptors and extents. Index lookup decodes only the run payload
+containing the ordinal, and full validation checks each distinct run
+payload once.
