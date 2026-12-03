@@ -89,3 +89,15 @@ byte. Element order and bit order both increase from the low bit toward
 the high bit. The stream has exactly ceil(count × bit-width / 8) bytes.
 Unused high bits of the final byte are zero. Bounds-checked index lookup
 returns the selected value as a minimal, nonempty little-endian UINT.
+
+## PackedDDM dictionary sequence
+
+Mode 9 starts with the PackedDDM mode, logical count and shared type.
+A LENGTH_WIDTH-byte dictionary count follows. Each entry is a
+LENGTH_WIDTH-byte byte length and one value of the shared type. Entries have
+zero-based ordinals in stored order. After the dictionary, the payload
+contains exactly logical count fixed-width ID_WIDTH-byte indices. Both
+counts are subject to the entry budget. Opening validates all dictionary
+entry extents and the index region size. Lookup reads the selected index
+and its value. Full validation checks every dictionary value and index.
+An index outside the dictionary is invalid.
