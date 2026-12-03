@@ -132,3 +132,15 @@ metadata during opening.
 Raw access keeps an absent field absent. Resolved access using the
 descriptor's schema identity and revision substitutes the default only
 for an absent field in an existing record. A present NULL is unchanged.
+
+## SchemaDDM fixed prefix and offset-indexed tail
+
+SchemaDDM mode 8 uses the mode 5 field descriptors and a LENGTH_WIDTH-byte
+record byte length. Width-zero descriptors select variable fields. At
+least one is required. Each record body contains all fixed-width values in
+descriptor order, then an offset table, then the variable payload. The
+table has one OFFSET_WIDTH-byte offset for each variable field plus an
+end offset. Offsets are relative to the beginning of the variable data.
+The first is zero, offsets are monotone, and the last equals the data
+length. Interpret values in descriptor order within each group. Equal
+offsets represent an empty payload of the field's declared type.
