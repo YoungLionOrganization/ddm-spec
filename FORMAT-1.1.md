@@ -284,3 +284,32 @@ payload. Kind 1 requires overflow permission, length greater than capacity,
 and a zeroed inline area. Its offset is relative to the beginning of the
 tail. Overflow regions are contiguous in field order and consume the
 tail exactly. The record byte length bounds slots and overflow.
+
+### SchemaDDM mode 12 with presence and capacity
+
+Mode 12 is a SchemaDDM 1.1 record layout. The schema ID and logical
+revision use the existing descriptor fields. The mode selects the
+physical layout independently of that revision. Modes 5 through 9 keep
+their original meanings.
+
+Each field descriptor uses the mode 9 layout with flag bits 0 through 3
+assigned to optional, nullable, default, and overflow respectively.
+Other bits are reserved. A default requires the optional bit and uses
+the mode 7 length-prefixed payload. A dynamic declaration includes its
+type discriminator in any present payload and stored default.
+
+Each length-delimited record starts with the mode 7 presence and
+validity bitmaps, including zeroed unused high bits. All field slots
+follow, including slots for absent or explicitly null values. An
+absent field requires the optional bit, has a clear validity bit, and
+has an all-zero slot. An explicitly null field requires the nullable
+bit and also has an all-zero slot. A present and valid field follows
+the mode 9 slot and overflow rules. Overflow offsets are relative to
+the end of the slot region. Only present and valid fields consume
+overflow bytes. A default is used only by resolved lookup when its
+field is absent.
+
+Migration between logical revisions uses stable field IDs. Editing the
+schema descriptor does not reinterpret a file encoded under an older
+revision. A migration must preserve missing, null, empty, and populated
+values and fail when a requested mapping would silently drop data.
