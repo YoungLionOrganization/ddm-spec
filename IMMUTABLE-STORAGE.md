@@ -31,7 +31,7 @@ block size and applies its own file, block count and allocation limits.
 
 Use SHA256(`00` followed by the digest) for a leaf and SHA256(`01`
 followed by the left and right child hashes) for a branch. Split a nontrivial
-tree before its largest power-of-two prefix smaller than the tree size.
+tree after its largest power-of-two prefix smaller than the tree size.
 A Merkle root alone does not authenticate an untrusted manifest.
 
 Restoration checks framing, the root, each block's identity and length, and
