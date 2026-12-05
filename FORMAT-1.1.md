@@ -313,3 +313,30 @@ Migration between logical revisions uses stable field IDs. Editing the
 schema descriptor does not reinterpret a file encoded under an older
 revision. A migration must preserve missing, null, empty, and populated
 values and fail when a requested mapping would silently drop data.
+
+### Authenticated BlobDDM chunks
+
+BlobDDM mode 13 uses the mode 10 chunk encodings and requires at least
+one chunk. A 16-byte blob identity and an eight-byte little-endian key ID
+follow the chunk count. Writers must provide a unique blob identity
+for each independently authored blob under the same key.
+
+The mode 10 per-chunk codec, sizes and CRC32C fields precede a 12-byte
+AES-GCM nonce and a 16-byte tag. The stored length counts ciphertext
+only. CRC32C covers the stored ciphertext. AES-256-GCM encrypts the
+encoded chunk before it is stored. The raw codec has equal stored and
+logical lengths. After authentication, a framed codec must decode to
+the declared logical length.
+
+Associated data is the four ASCII bytes `DDB1`, then the 16-byte blob
+identity and one codec byte. Append the key ID, chunk count, starting
+logical offset, stored byte length, and logical byte length, each as
+an eight-byte little-endian integer. This binds ciphertext to the blob
+identity and chunk position. A caller that expects a particular blob
+can verify its identity against a trusted reference.
+
+A reader may inspect chunk extents without keys. It verifies the stored
+CRC, obtains the key by ID, authenticates the chunk and only then returns
+its bytes or invokes a decompression provider. A missing provider and a
+missing key are distinct from a failed authentication. Writers use a new
+provider-generated nonce for every encrypted chunk.
