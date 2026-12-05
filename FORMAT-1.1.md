@@ -172,16 +172,28 @@ Profile 0x10 with list root option 1 and mode 10 holds a BYTES resource.
 The registry is empty. A LENGTH_WIDTH-byte chunk count follows the mode.
 Each chunk has one codec byte, LENGTH_WIDTH bytes of stored length,
 LENGTH_WIDTH bytes of logical length, four little-endian bytes of CRC32C
-over the stored bytes, then the stored payload. The codec is 0 for raw
-bytes and 1 for a single Zstd frame. Both lengths are positive. Raw
-lengths are equal. A zero-chunk blob is empty.
+over the stored bytes, then the stored payload. Both lengths are positive.
+The wire codec values are assigned independently of any library's provider
+enum.
+
+| Codec byte | Stored payload |
+| --- | --- |
+| 0 | Raw bytes with equal logical and stored lengths |
+| 1 | A single Zstandard frame |
+| 2 | A single LZ4 frame without an external dictionary |
+| 3 | A single RFC 1950 zlib stream carrying DEFLATE without a preset dictionary |
+
+A zero-chunk blob is empty. Compressed payloads require full consumption of
+the extent. Concatenated frames, extra bytes and mismatched decoded lengths
+are invalid. A reader lacking an assigned provider can still inspect the
+directory and returns a provider error when it reads the affected chunk.
 
 Readers index chunk extents on opening without reading their contents.
-Each touched chunk is bounded by the configured value budget and its CRC
-is verified before returning bytes or decompressing. Zstd output must
-match the declared logical length. Unknown codecs and unavailable Zstd
-providers are distinguishable from checksum failures. A range read may
-cross chunks and may return an empty range at the logical end.
+Each touched chunk is bounded by the configured value and expansion budgets.
+Its CRC is verified before returning bytes or invoking a decompression
+provider. Unknown codec bytes are distinguishable from disabled providers
+and checksum failures. A range may cross chunks and may be empty at the
+logical end.
 
 ## Authenticated ContainerDDM sections
 
