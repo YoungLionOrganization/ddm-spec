@@ -15,8 +15,8 @@ feature envelopes. Each comprises a 16-bit feature ID, one flags byte, a
 fields are little-endian. Flag bit 0 marks a feature required. Other flag
 bits are unsupported. ID zero is reserved and IDs are unique per header.
 There is no padding and no envelope count. A reader must prove each extent
-fits inside the header before processing its payload. No feature IDs are
-assigned by this chapter.
+fits inside the header before processing its payload. The required
+feature assignments follow the sections that define their payloads.
 
 An unsupported required feature prevents opening the document. An unknown
 optional feature is opaque metadata. Preserve its ID, flags, payload, and
@@ -46,6 +46,27 @@ cannot cross the enclosing value boundary even when bytes remain in the
 file. A caller-configured nesting limit and nested element budget apply
 to recursively validated values. Lookup by ordinal is zero-based. A
 missing position or record field returns absence.
+
+## List-root field registry
+
+Required feature ID 0x0001 adds a document-local field registry to a
+StandardDDM or PackedDDM list root. The bootstrap registry count remains
+zero. The envelope payload begins with a one-byte registry descriptor
+version of 1, followed by a LENGTH_WIDTH-byte positive declaration count.
+Each declaration uses the bootstrap registry entry framing and the same
+document metadata widths. IDs are unique within this descriptor, names
+are UTF-8, and the payload ends after the last declaration.
+
+The declarations resolve field IDs inside nested RECORD values anywhere
+in the list's logical values, including inside tuples, unions and map
+values. A child document uses its own registry. There is no inheritance
+from a container, local body-field insertion, or repeated TYPE byte in a
+RECORD. The existing lookup and validation rules apply to each nested
+field. A reader that lacks this feature rejects the required envelope
+before interpreting the list body.
+
+Feature ID 0x0001 with optional flags remains opaque for compatibility
+with documents written before the required assignment.
 
 ## Additional scalar values
 
