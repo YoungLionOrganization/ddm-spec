@@ -346,3 +346,47 @@ computes the chunk count from the declared logical extent and chunk
 partition before writing the prefix. Each chunk's encoder determines its
 stored length before sealing and emitting that chunk. Incomplete output
 from a failed stream is not a published document.
+
+## Document-local custom type registry
+
+Required feature ID 0x0002, descriptor version 1, defines a local type
+registry in a StandardDDM 1.1 field or list root. Its payload contains
+these fields in order. All integers in this descriptor are little-endian.
+
+| Field | Encoding |
+| --- | --- |
+| Descriptor version | One byte, 1 |
+| Registry identity | 16 bytes, nonzero |
+| Registry revision | Eight bytes, positive |
+| Definition count | Two bytes, positive |
+| Definitions | Repeated entries, ordered by increasing local type ID |
+
+Each entry contains a two-byte local type ID in 0x0100–0xFFFF, a 16-byte
+nonzero stable type identity, an eight-byte positive type revision, a
+one-byte base type, a one-byte namespace byte count and a one-byte
+display-name byte count, followed by the namespace and name bytes. Both
+strings are nonempty UTF-8. The base type is a built-in BOOLEAN through
+DURATION (0x01–0x09), RECORD through TUPLE (0x10–0x14), or UNION (0x19).
+The descriptor ends after the last entry. Every local ID must fit the
+document's TYPE_WIDTH. A registry cannot publish two local IDs for the
+same namespace, stable type identity and type revision.
+
+A declaration, dynamic discriminator or other explicit TYPE may select
+a custom type in the same document. Its payload uses the base type's
+framing and validation rules. This introduces no extra discriminator
+into statically typed fields. The base does not consume a separate TYPE
+in the payload. Nested RECORD lookups use the document's field registry
+as usual. MAP keys and SET members retain the built-in scalar identity
+rules. Custom values are therefore supported as MAP values and as
+members of ordinary lists, tuples and records.
+
+A type's identity tuple contains the namespace bytes, stable type
+identity and type revision. Local ID, registry revision and display name
+do not affect that tuple. A publisher must change the type revision when
+its logical contract changes. Registry inheritance, retired IDs and
+cross-document compound canonical identity have no framing in descriptor
+version 1. A required registry cannot be inherited by a container child.
+A reader that lacks this required feature rejects the document. Optional
+feature ID 0x0002 retains its opaque interpretation. Unregistered custom
+types are rejected when used, even if the producer declares a field that
+refers to the custom type.
