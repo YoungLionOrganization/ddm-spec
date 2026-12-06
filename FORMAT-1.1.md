@@ -390,3 +390,12 @@ A reader that lacks this required feature rejects the document. Optional
 feature ID 0x0002 retains its opaque interpretation. Unregistered custom
 types are rejected when used, even if the producer declares a field that
 refers to the custom type.
+
+A scalar custom value's canonical node uses marker 0xFF and an
+eight-byte body length. The body consists of an eight-byte namespace
+length, namespace bytes, the stable type identity, the eight-byte type
+revision, and the complete canonical node of the base value. The
+registry ID, registry revision and display name are omitted. Its base
+node remains typed, so definitions that disagree on the base do not
+canonicalize to the same bytes. Canonicalization of custom compound
+values is left to a later descriptor with stable field identities.
