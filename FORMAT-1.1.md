@@ -340,3 +340,9 @@ CRC, obtains the key by ID, authenticates the chunk and only then returns
 its bytes or invokes a decompression provider. A missing provider and a
 missing key are distinct from a failed authentication. Writers use a new
 provider-generated nonce for every encrypted chunk.
+
+A streaming writer can emit this framing to a nonseekable output. It
+computes the chunk count from the declared logical extent and chunk
+partition before writing the prefix. Each chunk's encoder determines its
+stored length before sealing and emitting that chunk. Incomplete output
+from a failed stream is not a published document.
