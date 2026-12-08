@@ -7,11 +7,13 @@ DDM is a language-independent binary data standard and the foundation for a data
 | If you need to… | Read |
 |---|---|
 | Recover the original goals, examples or terminology | [Complete English architecture brief, sections 1–71](SOURCE.md) |
+| Read master architecture and numbered requirements | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Track unresolved wire decisions | [WD register](docs/OPEN-WIRE-DECISIONS.md) |
 | Understand the type, framing and compatibility constraints | [Design requirements](DESIGN.md) |
 | Check what has been approved and what remains open | [Architecture decision report](DECISIONS.md) |
 | Find the repository responsible for a requirement | [Coverage and evidence index](COVERAGE.md) |
 | Plan work across the eleven program phases | [Program roadmap](ROADMAP-PROGRAM.md) |
-| Prepare a proposal for the standard | [Specification milestones](ROADMAP.md) and [contribution rules](AGENTS.md) |
+| Prepare a proposal for the standard | [Granular roadmap with architecture line references](ROADMAP.md) and [contribution rules](AGENTS.md) |
 
 ## Project boundaries
 
@@ -24,4 +26,4 @@ The standard owns the meaning of bytes across languages. The C++ reference libra
 | [ddm-runtime](https://github.com/YoungLionOrganization/ddm-runtime) | Function metadata, IR verification and explicitly authorized execution |
 | [ddm-conformance](https://github.com/YoungLionOrganization/ddm-conformance) | Portable vectors, compatibility evidence and reproducible results |
 
-The brief contains candidate identifiers, layouts and examples. Their final wire assignments require a versioned grammar. The first reader release has two approved scope decisions in the decision report. A specification milestone closes when a second implementer can derive the expected output or error from the published rule and its examples.
+The brief contains candidate identifiers, layouts and examples. Their final wire assignments require a versioned grammar. The first reader release has owner-approved scope decisions in the decision report. COLOR, UUID and GRADIENT remain proposed wire allocations until reviewed grammar and independent fixtures. A specification milestone closes when a second implementer can derive the expected output or error from the published rule and its examples.

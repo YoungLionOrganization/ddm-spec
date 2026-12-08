@@ -1,0 +1,14 @@
+{
+  "audit_date": "2026-12-08",
+  "spec_baseline": "54794b8c401d15a8049cd33d59e1c215915940d66041fa10e52fe4c601215eaf",
+  "core_baseline": "b95daa55d08c99e1d4849cb1b823a19d7fcb9f7e2965c090649ff1f1f4288e28",
+  "conformance_baseline": "1bb6d6289663c4ead147676347944ace490ae85e0de32af05a6b476f18b1d9f1",
+  "source_sections": 71,
+  "program_phases": 11,
+  "profiles": 20,
+  "open_WD_decisions": 43,
+  "roadmap_items": 456,
+  "checked_definition_or_mapping": 137,
+  "new_wire_approval": false,
+  "implementation_or_conformance_execution": false
+}

@@ -1,20 +1,557 @@
-# Specification delivery milestones
+# DDM Specification — Granular Delivery Roadmap
 
-The specification describes DDM independently of a language ABI, native pointer size or database implementation. A maintainer should be able to hand each published grammar to another implementation team together with its fixtures.
+Baseline `54794b8c401d15a8049cd33d59e1c215915940d66041fa10e52fe4c601215eaf` (2026-12-08). [Architecture](ARCHITECTURE.md), [decisions](DECISIONS.md), [open WD register](docs/OPEN-WIRE-DECISIONS.md), [program roadmap](ROADMAP-PROGRAM.md).
 
-| Milestone | Work product | Exit criterion |
-|---|---|---|
-| Logical model | Type identities, equality, ordering, width independence, nullability, missing versus empty, canonical representations and extension constraints | Two readers agree on the meaning of a value represented with different permissible physical widths. Each exception has a named rule. |
-| Bootstrap | File signature, version discovery, header lengths, base widths, extension envelopes, features and section directory | Hand-decode a complete file from byte zero. Reject a header shorter than its prefix, a directory outside its container and an unknown required feature. |
-| Registry and root grammar | Scoped IDs, reserved ranges, inheritance rules, schema references and field/list/mixed roots | Two child scopes may reuse an ID with distinct meanings. Duplicate definitions in one scope and unresolved required types produce specified outcomes. |
-| Layout catalog | Independent grammar for each profile plus valid encoding, storage and access combinations | Publish addressing, growth, validation and conversion examples per layout. Mark framing origin and size units on every offset and length. |
-| Compatibility | Read/write capability claims, version negotiation, unknown values, allowed migration and canonicalization | Exercise older and newer readers on the same fixture pair. Demonstrate how a converter handles a field it cannot interpret. |
-| Publication | Versioned rule set, allocation tables, linked fixtures, unresolved items and release notes | The coverage table names an owner for each original requirement. Every supported wire claim resolves to a rule, fixture and result. |
+## Rules for agents
 
-## A worked review for one numeric rule
+- Stable IDs match architecture; never renumber. Checked means the exact existing artifact, approved scope or source mapping was observed, NOT a new ratified rule, implementation or executed test. Parent checked only if all children checked.
+- Before checking a grammar task, record approved versioned rule, exact compatibility, owner decision, independent positive/negative fixture and applicable evidence. Keep unresolved and proposed allocations open.
+- Read [shared architecture preamble](ARCHITECTURE.md#L1-L38) once, then only relevant linked line ranges, ancestors and governing rule. Do not load full historical brief by default. Run `python3 tools/sync_roadmap_refs.py` after architecture changes and `--check` before commit. Parent link covers own text, not descendants.
+- Prioritize 1–5, current profiles 6–10, security/compatibility/publication 12–14. Section 16 is unresolved register, 17/18 inventory. Future 11 and DB/runtime 15 depend on reviewed scope.
 
-Start with a logical UINT of 256. Its minimal little-endian unsigned payload in the brief is `00 01`. A three-byte fixed-width schema stores `00 01 00`. Both must decode to 256. A one-byte slot raises the declared overflow behavior. A test that accepts 0 after truncation fails this rule. Repeat the review for a signed INT at the sign boundary and for a value that exceeds 64 bits. Publish the profile, width source and expected byte consumption with each case.
+## 1. Governance and program delivery
 
-## How to close a milestone
+- [ ] 1.1 Authority, allocations and decisions — [Architecture L43–L45](ARCHITECTURE.md#L43-L45)
+  - [x] 1.1.1 Document repository ownership — baseline documentation/traceability — [Architecture L47–L51](ARCHITECTURE.md#L47-L51)
+  - [x] 1.1.2 Record approved first reader scope — baseline documentation/traceability — [Architecture L53–L57](ARCHITECTURE.md#L53-L57)
+  - [ ] 1.1.3 Define normative status lifecycle — [Architecture L59–L63](ARCHITECTURE.md#L59-L63)
+  - [ ] 1.1.4 Define stable allocation namespaces — [Architecture L65–L69](ARCHITECTURE.md#L65-L69)
+  - [ ] 1.1.5 Define decision review and publication — [Architecture L71–L75](ARCHITECTURE.md#L71-L75)
+  - [ ] 1.1.6 Maintain capability matrix — [Architecture L77–L81](ARCHITECTURE.md#L77-L81)
+  - [ ] 1.1.7 Maintain cross-repository traceability — [Architecture L83–L87](ARCHITECTURE.md#L83-L87)
 
-Record the published spec revision, the exact decision for any provisional IDs, all fixture IDs and the consuming implementation revisions. Use the status vocabulary in section 70. A specification-only feature may have diagrams and example bytes while its reference implementation remains pending. Keep that distinction visible in the release report.
+- [ ] 1.2 Program scope and release dependencies — [Architecture L89–L91](ARCHITECTURE.md#L89-L91)
+  - [x] 1.2.1 Preserve original source and coverage index — baseline documentation/traceability — [Architecture L93–L97](ARCHITECTURE.md#L93-L97)
+  - [x] 1.2.2 Preserve eleven program phases — baseline documentation/traceability — [Architecture L99–L103](ARCHITECTURE.md#L99-L103)
+  - [ ] 1.2.3 Review mandatory reader and broader release scopes — [Architecture L105–L109](ARCHITECTURE.md#L105-L109)
+  - [ ] 1.2.4 Define writer scope — [Architecture L111–L115](ARCHITECTURE.md#L111-L115)
+  - [ ] 1.2.5 Publish immutable versioned rule set — [Architecture L117–L121](ARCHITECTURE.md#L117-L121)
+
+## 2. Binary primitives, bootstrap and operation context
+
+- [ ] 2.1 Binary primitives and widths — [Architecture L127–L129](ARCHITECTURE.md#L127-L129)
+  - [x] 2.1.1 Document 16-byte prefix and 1–8 byte width draft — baseline documentation/traceability — [Architecture L131–L135](ARCHITECTURE.md#L131-L135)
+  - [ ] 2.1.2 Freeze independent ID/TYPE/LENGTH/REF/OFFSET widths — [Architecture L137–L141](ARCHITECTURE.md#L137-L141)
+  - [ ] 2.1.3 Freeze conditional TYPE and length inference — [Architecture L143–L147](ARCHITECTURE.md#L143-L147)
+  - [ ] 2.1.4 Define actual extent versus stored metadata slot — [Architecture L149–L153](ARCHITECTURE.md#L149-L153)
+  - [ ] 2.1.5 Freeze checked arithmetic — [Architecture L155–L159](ARCHITECTURE.md#L155-L159)
+  - [ ] 2.1.6 Resolve metadata widths greater than eight bytes — [Architecture L161–L165](ARCHITECTURE.md#L161-L165)
+  - [ ] 2.1.7 Define resource policy separately from format validity — [Architecture L167–L171](ARCHITECTURE.md#L167-L171)
+  - [ ] 2.1.8 Publish independently derived primitive vectors — [Architecture L173–L177](ARCHITECTURE.md#L173-L177)
+
+- [ ] 2.2 Bootstrap and feature negotiation — [Architecture L179–L181](ARCHITECTURE.md#L179-L181)
+  - [x] 2.2.1 Document candidate 1.1 envelopes — baseline documentation/traceability — [Architecture L183–L187](ARCHITECTURE.md#L183-L187)
+  - [ ] 2.2.2 Freeze magic and version dispatch — [Architecture L189–L193](ARCHITECTURE.md#L189-L193)
+  - [ ] 2.2.3 Freeze required/optional envelope behavior — [Architecture L195–L199](ARCHITECTURE.md#L195-L199)
+  - [ ] 2.2.4 Resolve extended header and profile ID grammar — [Architecture L201–L205](ARCHITECTURE.md#L201-L205)
+  - [ ] 2.2.5 Resolve section directory discovery and width scope — [Architecture L207–L211](ARCHITECTURE.md#L207-L211)
+  - [ ] 2.2.6 Publish compatibility and annotated complete header fixtures — [Architecture L213–L217](ARCHITECTURE.md#L213-L217)
+
+- [ ] 2.3 Operation context and diagnostics — [Architecture L219–L221](ARCHITECTURE.md#L219-L221)
+  - [x] 2.3.1 Document on-demand and full validation distinction — baseline documentation/traceability — [Architecture L223–L227](ARCHITECTURE.md#L223-L227)
+  - [ ] 2.3.2 Freeze error taxonomy and location — [Architecture L229–L233](ARCHITECTURE.md#L229-L233)
+  - [ ] 2.3.3 Define partial lookup success boundary — [Architecture L235–L239](ARCHITECTURE.md#L235-L239)
+  - [ ] 2.3.4 Define cumulative budgets and cancellation — [Architecture L241–L245](ARCHITECTURE.md#L241-L245)
+  - [ ] 2.3.5 Define source/sink and opaque preservation — [Architecture L247–L251](ARCHITECTURE.md#L247-L251)
+
+## 3. Logical type system
+
+- [ ] 3.1 Scalar logical types — [Architecture L257–L259](ARCHITECTURE.md#L257-L259)
+  - [x] 3.1.1 Document INT/UINT/STRING/BYTES/BOOL/NULL draft — baseline documentation/traceability — [Architecture L261–L265](ARCHITECTURE.md#L261-L265)
+  - [x] 3.1.2 Document FLOAT/DECIMAL/temporal draft — baseline documentation/traceability — [Architecture L267–L271](ARCHITECTURE.md#L267-L271)
+  - [ ] 3.1.3 Freeze INT and UINT arbitrary-width semantics — [Architecture L273–L277](ARCHITECTURE.md#L273-L277)
+  - [ ] 3.1.4 Freeze NULL/MISSING/EMPTY/BOOL semantics — [Architecture L279–L283](ARCHITECTURE.md#L279-L283)
+  - [ ] 3.1.5 Freeze UTF-8 and BYTES identity — [Architecture L285–L289](ARCHITECTURE.md#L285-L289)
+  - [ ] 3.1.6 Freeze FLOAT bit preservation and precision — [Architecture L291–L295](ARCHITECTURE.md#L291-L295)
+  - [ ] 3.1.7 Freeze exact DECIMAL and canonical scale — [Architecture L297–L301](ARCHITECTURE.md#L297-L301)
+  - [ ] 3.1.8 Freeze temporal scalar contract — [Architecture L303–L307](ARCHITECTURE.md#L303-L307)
+  - [ ] 3.1.9 Define exact coercion, comparison and ordering — [Architecture L309–L313](ARCHITECTURE.md#L309-L313)
+  - [ ] 3.1.10 Publish independent scalar fixtures — [Architecture L315–L319](ARCHITECTURE.md#L315-L319)
+
+- [ ] 3.2 Composite types, dynamic descriptors and canonicalization — [Architecture L321–L323](ARCHITECTURE.md#L321-L323)
+  - [x] 3.2.1 Document LIST/TUPLE/RECORD/UNION candidate framing — baseline documentation/traceability — [Architecture L325–L329](ARCHITECTURE.md#L325-L329)
+  - [x] 3.2.2 Document MAP/SET and DYNAMIC/opaque draft — baseline documentation/traceability — [Architecture L331–L335](ARCHITECTURE.md#L331-L335)
+  - [x] 3.2.3 Document canonical node draft — baseline documentation/traceability — [Architecture L337–L341](ARCHITECTURE.md#L337-L341)
+  - [ ] 3.2.4 Freeze nested framing and scope — [Architecture L343–L347](ARCHITECTURE.md#L343-L347)
+  - [ ] 3.2.5 Freeze MAP/SET identity and key admission — [Architecture L349–L353](ARCHITECTURE.md#L349-L353)
+  - [ ] 3.2.6 Freeze DYNAMIC and opaque semantics — [Architecture L355–L359](ARCHITECTURE.md#L355-L359)
+  - [ ] 3.2.7 Freeze canonical value rules — [Architecture L361–L365](ARCHITECTURE.md#L361-L365)
+  - [ ] 3.2.8 Resolve cross-registry compound and reference identity — [Architecture L367–L371](ARCHITECTURE.md#L367-L371)
+  - [ ] 3.2.9 Publish independent nested and canonical fixtures — [Architecture L373–L377](ARCHITECTURE.md#L373-L377)
+
+- [ ] 3.3 COLOR — candidate 0x0A — [Architecture L379–L381](ARCHITECTURE.md#L379-L381)
+  - [ ] 3.3.1 Review COLOR type allocation and compatibility gate — [Architecture L383–L387](ARCHITECTURE.md#L383-L387)
+  - [ ] 3.3.2 Freeze full existing LEN slot as format selector — [Architecture L389–L393](ARCHITECTURE.md#L389-L393)
+  - [ ] 3.3.3 Freeze actual extent resolution and safe skipping — [Architecture L395–L399](ARCHITECTURE.md#L395-L399)
+  - [ ] 3.3.4 Resolve DYNAMIC and fixed/offset contexts — [Architecture L401–L405](ARCHITECTURE.md#L401-L405)
+  - [ ] 3.3.5 Freeze color format registry and bit layout — [Architecture L407–L411](ARCHITECTURE.md#L407-L411)
+  - [ ] 3.3.6 Freeze color context and alpha semantics — [Architecture L413–L417](ARCHITECTURE.md#L413-L417)
+  - [ ] 3.3.7 Freeze exact identity and explicit conversion boundary — [Architecture L419–L423](ARCHITECTURE.md#L419-L423)
+  - [ ] 3.3.8 Keep packed RAM independent — [Architecture L425–L429](ARCHITECTURE.md#L425-L429)
+  - [ ] 3.3.9 Publish independent COLOR vectors — [Architecture L431–L435](ARCHITECTURE.md#L431-L435)
+
+- [ ] 3.4 UUID — candidate 0x0B — [Architecture L437–L439](ARCHITECTURE.md#L437-L439)
+  - [ ] 3.4.1 Review UUID logical allocation and activation — [Architecture L441–L445](ARCHITECTURE.md#L441-L445)
+  - [ ] 3.4.2 Freeze exact 16-octet RFC order and LEN — [Architecture L447–L451](ARCHITECTURE.md#L447-L451)
+  - [ ] 3.4.3 Freeze variant/version/Nil/Max policy — [Architecture L453–L457](ARCHITECTURE.md#L453-L457)
+  - [ ] 3.4.4 Freeze typed identity, order and canonical keys — [Architecture L459–L463](ARCHITECTURE.md#L459-L463)
+  - [ ] 3.4.5 Define generation and privacy boundary — [Architecture L465–L469](ARCHITECTURE.md#L465-L469)
+  - [ ] 3.4.6 Keep lossless RAM optimization private — [Architecture L471–L475](ARCHITECTURE.md#L471-L475)
+  - [ ] 3.4.7 Publish RFC and compatibility fixtures — [Architecture L477–L481](ARCHITECTURE.md#L477-L481)
+
+- [ ] 3.5 GRADIENT — candidate 0x0C — [Architecture L483–L485](ARCHITECTURE.md#L483-L485)
+  - [ ] 3.5.1 Review GRADIENT allocation and negotiation — [Architecture L487–L491](ARCHITECTURE.md#L487-L491)
+  - [ ] 3.5.2 Freeze actual LEN and candidate typed tuple/list body — [Architecture L493–L497](ARCHITECTURE.md#L493-L497)
+  - [ ] 3.5.3 Freeze geometry and spread semantics — [Architecture L499–L503](ARCHITECTURE.md#L499-L503)
+  - [ ] 3.5.4 Freeze exact ordered stop positions — [Architecture L505–L509](ARCHITECTURE.md#L505-L509)
+  - [ ] 3.5.5 Freeze interpolation, hints and explicit evaluation — [Architecture L511–L515](ARCHITECTURE.md#L511-L515)
+  - [ ] 3.5.6 Define structural and canonical identity — [Architecture L517–L521](ARCHITECTURE.md#L517-L521)
+  - [ ] 3.5.7 Keep stop/ramp memory private — [Architecture L523–L527](ARCHITECTURE.md#L523-L527)
+  - [ ] 3.5.8 Publish independent wire and analytical evaluation cases — [Architecture L529–L533](ARCHITECTURE.md#L529-L533)
+
+## 4. Registries, schemas and portable identities
+
+- [ ] 4.1 Field and custom type registries — [Architecture L539–L541](ARCHITECTURE.md#L539-L541)
+  - [x] 4.1.1 Document bootstrap and list-root feature 1 — baseline documentation/traceability — [Architecture L543–L547](ARCHITECTURE.md#L543-L547)
+  - [x] 4.1.2 Document custom type registry feature 2 — baseline documentation/traceability — [Architecture L549–L553](ARCHITECTURE.md#L549-L553)
+  - [ ] 4.1.3 Freeze field registry framing and uniqueness — [Architecture L555–L559](ARCHITECTURE.md#L555-L559)
+  - [ ] 4.1.4 Freeze custom type descriptor and base admission — [Architecture L561–L565](ARCHITECTURE.md#L561-L565)
+  - [ ] 4.1.5 Resolve scope inheritance and shadowing — [Architecture L567–L571](ARCHITECTURE.md#L567-L571)
+  - [ ] 4.1.6 Resolve registry evolution, aliases and retirement — [Architecture L573–L577](ARCHITECTURE.md#L573-L577)
+  - [ ] 4.1.7 Publish independent registry fixtures — [Architecture L579–L583](ARCHITECTURE.md#L579-L583)
+
+- [ ] 4.2 Schema and layout catalog — [Architecture L585–L587](ARCHITECTURE.md#L585-L587)
+  - [x] 4.2.1 Document schema catalog format 1 — baseline documentation/traceability — [Architecture L589–L593](ARCHITECTURE.md#L589-L593)
+  - [ ] 4.2.2 Freeze logical versus physical schema descriptors — [Architecture L595–L599](ARCHITECTURE.md#L595-L599)
+  - [ ] 4.2.3 Freeze catalog key and descriptor validation — [Architecture L601–L605](ARCHITECTURE.md#L601-L605)
+  - [ ] 4.2.4 Resolve constraints, growth and migration policy grammar — [Architecture L607–L611](ARCHITECTURE.md#L607-L611)
+  - [ ] 4.2.5 Resolve mixed physical layouts and reference remapping — [Architecture L613–L617](ARCHITECTURE.md#L613-L617)
+  - [ ] 4.2.6 Publish independent catalog and evolution vectors — [Architecture L619–L623](ARCHITECTURE.md#L619-L623)
+
+- [ ] 4.3 Portable identity and references — [Architecture L625–L627](ARCHITECTURE.md#L625-L627)
+  - [x] 4.3.1 Document section-root reference draft — baseline documentation/traceability — [Architecture L629–L633](ARCHITECTURE.md#L629-L633)
+  - [ ] 4.3.2 Freeze target scope and reference validation — [Architecture L635–L639](ARCHITECTURE.md#L635-L639)
+  - [ ] 4.3.3 Resolve stable object identity and relocation — [Architecture L641–L645](ARCHITECTURE.md#L641-L645)
+  - [ ] 4.3.4 Resolve cross-container/external reference grammar — [Architecture L647–L651](ARCHITECTURE.md#L647-L651)
+  - [ ] 4.3.5 Resolve canonical reference identity and key eligibility — [Architecture L653–L657](ARCHITECTURE.md#L653-L657)
+  - [ ] 4.3.6 Publish independent relocation/reference fixtures — [Architecture L659–L663](ARCHITECTURE.md#L659-L663)
+
+## 5. Reusable encodings and storage policy
+
+- [ ] 5.1 Reusable encoding and composition — [Architecture L669–L671](ARCHITECTURE.md#L669-L671)
+  - [x] 5.1.1 Document RLE, bit packing and dictionary drafts — baseline documentation/traceability — [Architecture L673–L677](ARCHITECTURE.md#L673-L677)
+  - [ ] 5.1.2 Freeze fixed/inline, offset and adaptive descriptors — [Architecture L679–L683](ARCHITECTURE.md#L679-L683)
+  - [ ] 5.1.3 Freeze RLE and dictionary contracts — [Architecture L685–L689](ARCHITECTURE.md#L685-L689)
+  - [ ] 5.1.4 Freeze bit order and extend signed/wide bitpacking — [Architecture L691–L695](ARCHITECTURE.md#L691-L695)
+  - [ ] 5.1.5 Resolve width tables, frame-of-reference, delta and sparse encodings — [Architecture L697–L701](ARCHITECTURE.md#L697-L701)
+  - [ ] 5.1.6 Resolve general versioned encoding registry/composition — [Architecture L703–L707](ARCHITECTURE.md#L703-L707)
+  - [ ] 5.1.7 Publish independent encoding vectors — [Architecture L709–L713](ARCHITECTURE.md#L709-L713)
+
+- [ ] 5.2 Growth, overflow and storage policy — [Architecture L715–L717](ARCHITECTURE.md#L715-L717)
+  - [ ] 5.2.1 Freeze value versus metadata width overflow — [Architecture L719–L723](ARCHITECTURE.md#L719-L723)
+  - [ ] 5.2.2 Resolve persisted growth policies — [Architecture L725–L729](ARCHITECTURE.md#L725-L729)
+  - [ ] 5.2.3 Resolve overflow, capacity, chunking and small-value storage — [Architecture L731–L735](ARCHITECTURE.md#L731-L735)
+  - [ ] 5.2.4 Define lossless optimization and conversion obligations — [Architecture L737–L741](ARCHITECTURE.md#L737-L741)
+  - [ ] 5.2.5 Publish independent growth and mutation fixtures — [Architecture L743–L747](ARCHITECTURE.md#L743-L747)
+
+## 6. StandardDDM
+
+- [ ] 6.1 StandardDDM field root — [Architecture L753–L755](ARCHITECTURE.md#L753-L755)
+  - [x] 6.1.1 Document complete 61-byte field-root example — baseline documentation/traceability — [Architecture L757–L761](ARCHITECTURE.md#L757-L761)
+  - [ ] 6.1.2 Freeze field root grammar — [Architecture L763–L767](ARCHITECTURE.md#L763-L767)
+  - [ ] 6.1.3 Freeze nested/dynamic/custom/opaque field contexts — [Architecture L769–L773](ARCHITECTURE.md#L769-L773)
+  - [ ] 6.1.4 Define field/list edit and metadata migration — [Architecture L775–L779](ARCHITECTURE.md#L775-L779)
+  - [ ] 6.1.5 Review independent field-root evidence — [Architecture L781–L785](ARCHITECTURE.md#L781-L785)
+
+- [ ] 6.2 StandardDDM list and mixed roots — [Architecture L787–L789](ARCHITECTURE.md#L787-L789)
+  - [x] 6.2.1 Document heterogeneous, fixed, variable and offset list draft — baseline documentation/traceability — [Architecture L791–L795](ARCHITECTURE.md#L791-L795)
+  - [x] 6.2.2 Document mixed root and shared-schema/adaptive draft — baseline documentation/traceability — [Architecture L797–L801](ARCHITECTURE.md#L797-L801)
+  - [ ] 6.2.3 Freeze all list descriptors and inference — [Architecture L803–L807](ARCHITECTURE.md#L803-L807)
+  - [ ] 6.2.4 Freeze mixed directory and component addressing — [Architecture L809–L813](ARCHITECTURE.md#L809-L813)
+  - [ ] 6.2.5 Resolve future ordered mixed and growth modes — [Architecture L815–L819](ARCHITECTURE.md#L815-L819)
+  - [ ] 6.2.6 Review independent mandatory list/mixed fixture matrix — [Architecture L821–L825](ARCHITECTURE.md#L821-L825)
+
+## 7. SchemaDDM
+
+- [ ] 7.1 SchemaDDM physical records — [Architecture L831–L833](ARCHITECTURE.md#L831-L833)
+  - [x] 7.1.1 Document fixed/inline and optional/nullable modes — baseline documentation/traceability — [Architecture L835–L839](ARCHITECTURE.md#L835-L839)
+  - [x] 7.1.2 Document defaults, offset tail, capacity and hybrid modes — baseline documentation/traceability — [Architecture L841–L845](ARCHITECTURE.md#L841-L845)
+  - [ ] 7.1.3 Freeze fixed and variable record grammar — [Architecture L847–L851](ARCHITECTURE.md#L847-L851)
+  - [ ] 7.1.4 Freeze presence/validity/default semantics — [Architecture L853–L857](ARCHITECTURE.md#L853-L857)
+  - [ ] 7.1.5 Freeze offset tail and capacity/overflow layout — [Architecture L859–L863](ARCHITECTURE.md#L859-L863)
+  - [ ] 7.1.6 Freeze hybrid/dynamic schema and defaults — [Architecture L865–L869](ARCHITECTURE.md#L865-L869)
+  - [ ] 7.1.7 Resolve growth/mixed physical layouts and migration — [Architecture L871–L875](ARCHITECTURE.md#L871-L875)
+  - [ ] 7.1.8 Review all independent mandatory schema layout vectors — [Architecture L877–L881](ARCHITECTURE.md#L877-L881)
+
+## 8. PackedDDM
+
+- [ ] 8.1 PackedDDM sequence and record grammar — [Architecture L887–L889](ARCHITECTURE.md#L887-L889)
+  - [x] 8.1.1 Document sequence and fixed record candidate — baseline documentation/traceability — [Architecture L891–L895](ARCHITECTURE.md#L891-L895)
+  - [ ] 8.1.2 Freeze homogeneous variable and fixed sequence rules — [Architecture L897–L901](ARCHITECTURE.md#L897-L901)
+  - [ ] 8.1.3 Freeze block adaptive descriptor and addressing — [Architecture L903–L907](ARCHITECTURE.md#L903-L907)
+  - [ ] 8.1.4 Freeze fixed record arrays — [Architecture L909–L913](ARCHITECTURE.md#L909-L913)
+  - [ ] 8.1.5 Freeze admitted RLE/dictionary/bitpack contexts — [Architecture L915–L919](ARCHITECTURE.md#L915-L919)
+  - [ ] 8.1.6 Resolve wide packing/FOR and optimizer scope — [Architecture L921–L925](ARCHITECTURE.md#L921-L925)
+  - [ ] 8.1.7 Review independent mandatory packed fixture matrix — [Architecture L927–L931](ARCHITECTURE.md#L927-L931)
+
+## 9. ContainerDDM
+
+- [ ] 9.1 ContainerDDM directory and composition — [Architecture L937–L939](ARCHITECTURE.md#L937-L939)
+  - [x] 9.1.1 Document mixed container and section-root draft — baseline documentation/traceability — [Architecture L941–L945](ARCHITECTURE.md#L941-L945)
+  - [x] 9.1.2 Document authenticated container draft — baseline documentation/traceability — [Architecture L947–L951](ARCHITECTURE.md#L947-L951)
+  - [ ] 9.1.3 Freeze directory and child profile agreement — [Architecture L953–L957](ARCHITECTURE.md#L953-L957)
+  - [ ] 9.1.4 Freeze local width and registry context — [Architecture L959–L963](ARCHITECTURE.md#L959-L963)
+  - [ ] 9.1.5 Resolve stable cross-section/container references — [Architecture L965–L969](ARCHITECTURE.md#L965-L969)
+  - [ ] 9.1.6 Freeze transformed child composition — [Architecture L971–L975](ARCHITECTURE.md#L971-L975)
+  - [ ] 9.1.7 Publish mixed mandatory complete-file vectors — [Architecture L977–L981](ARCHITECTURE.md#L977-L981)
+
+## 10. Storage and access profiles
+
+- [ ] 10.1 ImmutableDDM — snapshot semantics — [Architecture L987–L989](ARCHITECTURE.md#L987-L989)
+  - [x] 10.1.1 Document snapshot manifest v1 — baseline documentation/traceability — [Architecture L991–L995](ARCHITECTURE.md#L991-L995)
+  - [ ] 10.1.2 Freeze manifest exact grammar and Merkle algorithm — [Architecture L997–L1001](ARCHITECTURE.md#L997-L1001)
+  - [ ] 10.1.3 Define block reuse and bounded restoration — [Architecture L1003–L1007](ARCHITECTURE.md#L1003-L1007)
+  - [ ] 10.1.4 Resolve catalog, retention, pins and GC — [Architecture L1009–L1013](ARCHITECTURE.md#L1009-L1013)
+  - [ ] 10.1.5 Publish independent snapshot fixtures — [Architecture L1015–L1019](ARCHITECTURE.md#L1015-L1019)
+
+- [ ] 10.2 DeltaDDM — physical and semantic revisions — [Architecture L1021–L1023](ARCHITECTURE.md#L1021-L1023)
+  - [x] 10.2.1 Document persistent physical delta — baseline documentation/traceability — [Architecture L1025–L1029](ARCHITECTURE.md#L1025-L1029)
+  - [ ] 10.2.2 Freeze ordered base-coordinate edit grammar — [Architecture L1031–L1035](ARCHITECTURE.md#L1031-L1035)
+  - [ ] 10.2.3 Define streamed application and compaction — [Architecture L1037–L1041](ARCHITECTURE.md#L1037-L1041)
+  - [ ] 10.2.4 Resolve semantic delta grammar — [Architecture L1043–L1047](ARCHITECTURE.md#L1043-L1047)
+  - [ ] 10.2.5 Resolve delta catalog/chain identity — [Architecture L1049–L1053](ARCHITECTURE.md#L1049-L1053)
+  - [ ] 10.2.6 Publish independent delta vectors — [Architecture L1055–L1059](ARCHITECTURE.md#L1055-L1059)
+
+- [ ] 10.3 LazyDDM — bounded access policy — [Architecture L1061–L1063](ARCHITECTURE.md#L1061-L1063)
+  - [ ] 10.3.1 Freeze on-demand access and full-validation boundary — [Architecture L1065–L1069](ARCHITECTURE.md#L1065-L1069)
+  - [ ] 10.3.2 Define resource/source/cache policy — [Architecture L1071–L1075](ARCHITECTURE.md#L1071-L1075)
+  - [ ] 10.3.3 Define lazy reference and malformed later value behavior — [Architecture L1077–L1081](ARCHITECTURE.md#L1077-L1081)
+  - [ ] 10.3.4 Publish independent lazy fixtures — [Architecture L1083–L1087](ARCHITECTURE.md#L1083-L1087)
+
+- [ ] 10.4 MappedDDM — view and lifetime policy — [Architecture L1089–L1091](ARCHITECTURE.md#L1089-L1091)
+  - [ ] 10.4.1 Define eligible contiguous untransformed representation — [Architecture L1093–L1097](ARCHITECTURE.md#L1093-L1097)
+  - [ ] 10.4.2 Define retained view and private writable snapshot — [Architecture L1099–L1103](ARCHITECTURE.md#L1099-L1103)
+  - [ ] 10.4.3 Define platform capability and source failure — [Architecture L1105–L1109](ARCHITECTURE.md#L1105-L1109)
+  - [ ] 10.4.4 Publish independent mapped tests — [Architecture L1111–L1115](ARCHITECTURE.md#L1111-L1115)
+
+- [ ] 10.5 BlobDDM — chunked and authenticated resources — [Architecture L1117–L1119](ARCHITECTURE.md#L1117-L1119)
+  - [x] 10.5.1 Document chunk and authenticated draft grammar — baseline documentation/traceability — [Architecture L1121–L1125](ARCHITECTURE.md#L1121-L1125)
+  - [ ] 10.5.2 Freeze codecs and chunk boundaries — [Architecture L1127–L1131](ARCHITECTURE.md#L1127-L1131)
+  - [ ] 10.5.3 Freeze range and resource behavior — [Architecture L1133–L1137](ARCHITECTURE.md#L1133-L1137)
+  - [ ] 10.5.4 Freeze authenticated identity, placement and AAD — [Architecture L1139–L1143](ARCHITECTURE.md#L1139-L1143)
+  - [ ] 10.5.5 Resolve chunk mutation, reuse and key rotation — [Architecture L1145–L1149](ARCHITECTURE.md#L1145-L1149)
+  - [ ] 10.5.6 Publish independent chunk/provider/auth fixtures — [Architecture L1151–L1155](ARCHITECTURE.md#L1151-L1155)
+
+## 11. Advanced physical profiles
+
+- [ ] 11.1 RowPageDDM — future profile grammar — [Architecture L1161–L1163](ARCHITECTURE.md#L1161-L1163)
+  - [ ] 11.1.1 Review profile/layout allocation and version — [Architecture L1165–L1169](ARCHITECTURE.md#L1165-L1169)
+  - [ ] 11.1.2 Specify complete binary grammar — [Architecture L1171–L1175](ARCHITECTURE.md#L1171-L1175)
+  - [ ] 11.1.3 Specify logical addressing and mutation — [Architecture L1177–L1181](ARCHITECTURE.md#L1177-L1181)
+  - [ ] 11.1.4 Specify malformed and resource cases — [Architecture L1183–L1187](ARCHITECTURE.md#L1183-L1187)
+  - [ ] 11.1.5 Publish reviewed independent rule and fixture set — [Architecture L1189–L1193](ARCHITECTURE.md#L1189-L1193)
+
+- [ ] 11.2 ColumnarDDM — future profile grammar — [Architecture L1195–L1197](ARCHITECTURE.md#L1195-L1197)
+  - [ ] 11.2.1 Review profile/layout allocation and version — [Architecture L1199–L1203](ARCHITECTURE.md#L1199-L1203)
+  - [ ] 11.2.2 Specify complete binary grammar — [Architecture L1205–L1209](ARCHITECTURE.md#L1205-L1209)
+  - [ ] 11.2.3 Specify logical addressing and mutation — [Architecture L1211–L1215](ARCHITECTURE.md#L1211-L1215)
+  - [ ] 11.2.4 Specify malformed and resource cases — [Architecture L1217–L1221](ARCHITECTURE.md#L1217-L1221)
+  - [ ] 11.2.5 Publish reviewed independent rule and fixture set — [Architecture L1223–L1227](ARCHITECTURE.md#L1223-L1227)
+
+- [ ] 11.3 KeyValueDDM — future profile grammar — [Architecture L1229–L1231](ARCHITECTURE.md#L1229-L1231)
+  - [ ] 11.3.1 Review profile/layout allocation and version — [Architecture L1233–L1237](ARCHITECTURE.md#L1233-L1237)
+  - [ ] 11.3.2 Specify complete binary grammar — [Architecture L1239–L1243](ARCHITECTURE.md#L1239-L1243)
+  - [ ] 11.3.3 Specify logical addressing and mutation — [Architecture L1245–L1249](ARCHITECTURE.md#L1245-L1249)
+  - [ ] 11.3.4 Specify malformed and resource cases — [Architecture L1251–L1255](ARCHITECTURE.md#L1251-L1255)
+  - [ ] 11.3.5 Publish reviewed independent rule and fixture set — [Architecture L1257–L1261](ARCHITECTURE.md#L1257-L1261)
+
+- [ ] 11.4 IndexDDM — future profile grammar — [Architecture L1263–L1265](ARCHITECTURE.md#L1263-L1265)
+  - [ ] 11.4.1 Review profile/layout allocation and version — [Architecture L1267–L1271](ARCHITECTURE.md#L1267-L1271)
+  - [ ] 11.4.2 Specify complete binary grammar — [Architecture L1273–L1277](ARCHITECTURE.md#L1273-L1277)
+  - [ ] 11.4.3 Specify logical addressing and mutation — [Architecture L1279–L1283](ARCHITECTURE.md#L1279-L1283)
+  - [ ] 11.4.4 Specify malformed and resource cases — [Architecture L1285–L1289](ARCHITECTURE.md#L1285-L1289)
+  - [ ] 11.4.5 Publish reviewed independent rule and fixture set — [Architecture L1291–L1295](ARCHITECTURE.md#L1291-L1295)
+
+- [ ] 11.5 SortedRunDDM — future profile grammar — [Architecture L1297–L1299](ARCHITECTURE.md#L1297-L1299)
+  - [ ] 11.5.1 Review profile/layout allocation and version — [Architecture L1301–L1305](ARCHITECTURE.md#L1301-L1305)
+  - [ ] 11.5.2 Specify complete binary grammar — [Architecture L1307–L1311](ARCHITECTURE.md#L1307-L1311)
+  - [ ] 11.5.3 Specify logical addressing and mutation — [Architecture L1313–L1317](ARCHITECTURE.md#L1313-L1317)
+  - [ ] 11.5.4 Specify malformed and resource cases — [Architecture L1319–L1323](ARCHITECTURE.md#L1319-L1323)
+  - [ ] 11.5.5 Publish reviewed independent rule and fixture set — [Architecture L1325–L1329](ARCHITECTURE.md#L1325-L1329)
+
+- [ ] 11.6 JournalDDM — future profile grammar — [Architecture L1331–L1333](ARCHITECTURE.md#L1331-L1333)
+  - [ ] 11.6.1 Review profile/layout allocation and version — [Architecture L1335–L1339](ARCHITECTURE.md#L1335-L1339)
+  - [ ] 11.6.2 Specify complete binary grammar — [Architecture L1341–L1345](ARCHITECTURE.md#L1341-L1345)
+  - [ ] 11.6.3 Specify logical addressing and mutation — [Architecture L1347–L1351](ARCHITECTURE.md#L1347-L1351)
+  - [ ] 11.6.4 Specify malformed and resource cases — [Architecture L1353–L1357](ARCHITECTURE.md#L1353-L1357)
+  - [ ] 11.6.5 Publish reviewed independent rule and fixture set — [Architecture L1359–L1363](ARCHITECTURE.md#L1359-L1363)
+
+- [ ] 11.7 EventDDM — future profile grammar — [Architecture L1365–L1367](ARCHITECTURE.md#L1365-L1367)
+  - [ ] 11.7.1 Review profile/layout allocation and version — [Architecture L1369–L1373](ARCHITECTURE.md#L1369-L1373)
+  - [ ] 11.7.2 Specify complete binary grammar — [Architecture L1375–L1379](ARCHITECTURE.md#L1375-L1379)
+  - [ ] 11.7.3 Specify logical addressing and mutation — [Architecture L1381–L1385](ARCHITECTURE.md#L1381-L1385)
+  - [ ] 11.7.4 Specify malformed and resource cases — [Architecture L1387–L1391](ARCHITECTURE.md#L1387-L1391)
+  - [ ] 11.7.5 Publish reviewed independent rule and fixture set — [Architecture L1393–L1397](ARCHITECTURE.md#L1393-L1397)
+
+- [ ] 11.8 GraphDDM — future profile grammar — [Architecture L1399–L1401](ARCHITECTURE.md#L1399-L1401)
+  - [ ] 11.8.1 Review profile/layout allocation and version — [Architecture L1403–L1407](ARCHITECTURE.md#L1403-L1407)
+  - [ ] 11.8.2 Specify complete binary grammar — [Architecture L1409–L1413](ARCHITECTURE.md#L1409-L1413)
+  - [ ] 11.8.3 Specify logical addressing and mutation — [Architecture L1415–L1419](ARCHITECTURE.md#L1415-L1419)
+  - [ ] 11.8.4 Specify malformed and resource cases — [Architecture L1421–L1425](ARCHITECTURE.md#L1421-L1425)
+  - [ ] 11.8.5 Publish reviewed independent rule and fixture set — [Architecture L1427–L1431](ARCHITECTURE.md#L1427-L1431)
+
+- [ ] 11.9 SparseDDM — future profile grammar — [Architecture L1433–L1435](ARCHITECTURE.md#L1433-L1435)
+  - [ ] 11.9.1 Review profile/layout allocation and version — [Architecture L1437–L1441](ARCHITECTURE.md#L1437-L1441)
+  - [ ] 11.9.2 Specify complete binary grammar — [Architecture L1443–L1447](ARCHITECTURE.md#L1443-L1447)
+  - [ ] 11.9.3 Specify logical addressing and mutation — [Architecture L1449–L1453](ARCHITECTURE.md#L1449-L1453)
+  - [ ] 11.9.4 Specify malformed and resource cases — [Architecture L1455–L1459](ARCHITECTURE.md#L1455-L1459)
+  - [ ] 11.9.5 Publish reviewed independent rule and fixture set — [Architecture L1461–L1465](ARCHITECTURE.md#L1461-L1465)
+
+- [ ] 11.10 TimeSeriesDDM — future profile grammar — [Architecture L1467–L1469](ARCHITECTURE.md#L1467-L1469)
+  - [ ] 11.10.1 Review profile/layout allocation and version — [Architecture L1471–L1475](ARCHITECTURE.md#L1471-L1475)
+  - [ ] 11.10.2 Specify complete binary grammar — [Architecture L1477–L1481](ARCHITECTURE.md#L1477-L1481)
+  - [ ] 11.10.3 Specify logical addressing and mutation — [Architecture L1483–L1487](ARCHITECTURE.md#L1483-L1487)
+  - [ ] 11.10.4 Specify malformed and resource cases — [Architecture L1489–L1493](ARCHITECTURE.md#L1489-L1493)
+  - [ ] 11.10.5 Publish reviewed independent rule and fixture set — [Architecture L1495–L1499](ARCHITECTURE.md#L1495-L1499)
+
+- [ ] 11.11 TensorDDM — future profile grammar — [Architecture L1501–L1503](ARCHITECTURE.md#L1501-L1503)
+  - [ ] 11.11.1 Review profile/layout allocation and version — [Architecture L1505–L1509](ARCHITECTURE.md#L1505-L1509)
+  - [ ] 11.11.2 Specify complete binary grammar — [Architecture L1511–L1515](ARCHITECTURE.md#L1511-L1515)
+  - [ ] 11.11.3 Specify logical addressing and mutation — [Architecture L1517–L1521](ARCHITECTURE.md#L1517-L1521)
+  - [ ] 11.11.4 Specify malformed and resource cases — [Architecture L1523–L1527](ARCHITECTURE.md#L1523-L1527)
+  - [ ] 11.11.5 Publish reviewed independent rule and fixture set — [Architecture L1529–L1533](ARCHITECTURE.md#L1529-L1533)
+
+## 12. Security, transforms and publication
+
+- [ ] 12.1 Transforms, authentication and integrity — [Architecture L1539–L1541](ARCHITECTURE.md#L1539-L1541)
+  - [x] 12.1.1 Document current codec and authentication draft — baseline documentation/traceability — [Architecture L1543–L1547](ARCHITECTURE.md#L1543-L1547)
+  - [ ] 12.1.2 Freeze compression registry and exact frame consumption — [Architecture L1549–L1553](ARCHITECTURE.md#L1549-L1553)
+  - [ ] 12.1.3 Resolve transform registry composition — [Architecture L1555–L1559](ARCHITECTURE.md#L1555-L1559)
+  - [ ] 12.1.4 Freeze authentication and provider/key failure semantics — [Architecture L1561–L1565](ARCHITECTURE.md#L1561-L1565)
+  - [ ] 12.1.5 Resolve signature and integrity scope — [Architecture L1567–L1571](ARCHITECTURE.md#L1567-L1571)
+  - [ ] 12.1.6 Publish independent security/provider vectors — [Architecture L1573–L1577](ARCHITECTURE.md#L1573-L1577)
+
+- [ ] 12.2 Safe publication and recovery boundary — [Architecture L1579–L1581](ARCHITECTURE.md#L1579-L1581)
+  - [ ] 12.2.1 Define staged write and validation — [Architecture L1583–L1587](ARCHITECTURE.md#L1583-L1587)
+  - [ ] 12.2.2 Define durable publication boundaries — [Architecture L1589–L1593](ARCHITECTURE.md#L1589-L1593)
+  - [ ] 12.2.3 Define malicious input and resource safety — [Architecture L1595–L1599](ARCHITECTURE.md#L1595-L1599)
+  - [ ] 12.2.4 Publish separate fault and crash evidence — [Architecture L1601–L1605](ARCHITECTURE.md#L1601-L1605)
+
+## 13. Compatibility, tools and API contracts
+
+- [ ] 13.1 Compatibility, conversion and tools — [Architecture L1611–L1613](ARCHITECTURE.md#L1611-L1613)
+  - [ ] 13.1.1 Define analyzer and validator contract — [Architecture L1615–L1619](ARCHITECTURE.md#L1615-L1619)
+  - [ ] 13.1.2 Define lossless conversion obligations — [Architecture L1621–L1625](ARCHITECTURE.md#L1621-L1625)
+  - [ ] 13.1.3 Define optimizer freedom — [Architecture L1627–L1631](ARCHITECTURE.md#L1627-L1631)
+  - [ ] 13.1.4 Define neutral reader/writer capability and adapter protocol — [Architecture L1633–L1637](ARCHITECTURE.md#L1633-L1637)
+  - [ ] 13.1.5 Publish old/new producer/reader and cross-layout matrix — [Architecture L1639–L1643](ARCHITECTURE.md#L1639-L1643)
+
+## 14. Publication, evidence and performance
+
+- [ ] 14.1 Normative publication and conformance — [Architecture L1649–L1651](ARCHITECTURE.md#L1649-L1651)
+  - [ ] 14.1.1 Define exact grammar writing template — [Architecture L1653–L1657](ARCHITECTURE.md#L1653-L1657)
+  - [ ] 14.1.2 Maintain independent fixture and rule traceability — [Architecture L1659–L1663](ARCHITECTURE.md#L1659-L1663)
+  - [ ] 14.1.3 Publish allocation and capability tables — [Architecture L1665–L1669](ARCHITECTURE.md#L1665-L1669)
+  - [ ] 14.1.4 Publish immutable versioned grammar and errata — [Architecture L1671–L1675](ARCHITECTURE.md#L1671-L1675)
+  - [ ] 14.1.5 Require reviewed profile-specific evidence — [Architecture L1677–L1681](ARCHITECTURE.md#L1677-L1681)
+  - [ ] 14.1.6 Automate roadmap/decision/allocation consistency checks — [Architecture L1683–L1687](ARCHITECTURE.md#L1683-L1687)
+
+- [ ] 14.2 Performance and cross-platform evidence — [Architecture L1689–L1691](ARCHITECTURE.md#L1689-L1691)
+  - [ ] 14.2.1 Define reproducible workload and measurement — [Architecture L1693–L1697](ARCHITECTURE.md#L1693-L1697)
+  - [ ] 14.2.2 Preserve lossless private memory architecture — [Architecture L1699–L1703](ARCHITECTURE.md#L1699-L1703)
+  - [ ] 14.2.3 Require portable cross-language correctness — [Architecture L1705–L1709](ARCHITECTURE.md#L1705-L1709)
+  - [ ] 14.2.4 Keep benchmark/fuzz/fault reports separate — [Architecture L1711–L1715](ARCHITECTURE.md#L1711-L1715)
+
+## 15. Function and database integration
+
+- [ ] 15.1 Function metadata and explicit runtime — [Architecture L1721–L1723](ARCHITECTURE.md#L1721-L1723)
+  - [ ] 15.1.1 Resolve FUNCTION_REF/FUNCTION allocation and inert grammar — [Architecture L1725–L1729](ARCHITECTURE.md#L1725-L1729)
+  - [ ] 15.1.2 Define dependency registry and closure capture — [Architecture L1731–L1735](ARCHITECTURE.md#L1731-L1735)
+  - [ ] 15.1.3 Define DDM-IR verifier and capability boundary — [Architecture L1737–L1741](ARCHITECTURE.md#L1737-L1741)
+  - [ ] 15.1.4 Publish independent inert and runtime evidence — [Architecture L1743–L1747](ARCHITECTURE.md#L1743-L1747)
+
+- [ ] 15.2 Database and program boundaries — [Architecture L1749–L1751](ARCHITECTURE.md#L1749-L1751)
+  - [ ] 15.2.1 Define catalog/schema/root/index identity — [Architecture L1753–L1757](ARCHITECTURE.md#L1753-L1757)
+  - [ ] 15.2.2 Define physical engine integration — [Architecture L1759–L1763](ARCHITECTURE.md#L1759-L1763)
+  - [ ] 15.2.3 Define transaction and recovery semantics separately — [Architecture L1765–L1769](ARCHITECTURE.md#L1765-L1769)
+  - [ ] 15.2.4 Define query and schema evolution semantics — [Architecture L1771–L1775](ARCHITECTURE.md#L1771-L1775)
+  - [ ] 15.2.5 Define maintenance and compatibility — [Architecture L1777–L1781](ARCHITECTURE.md#L1777-L1781)
+  - [ ] 15.2.6 Preserve program dependencies and evidence boundaries — [Architecture L1783–L1787](ARCHITECTURE.md#L1783-L1787)
+
+## 16. Open decision closure inventory
+
+- [ ] 16.1 All 43 inherited WD decisions — [Architecture L1793–L1795](ARCHITECTURE.md#L1793-L1795)
+  - [ ] 16.1.1 Resolve WD-001 — Metadata widths greater than 8 bytes — [Architecture L1797–L1801](ARCHITECTURE.md#L1797-L1801)
+  - [ ] 16.1.2 Resolve WD-002 — Bootstrap/header extent beyond 65535 bytes — [Architecture L1803–L1807](ARCHITECTURE.md#L1803-L1807)
+  - [ ] 16.1.3 Resolve WD-003 — Extended profile ID, profile version and root options — [Architecture L1809–L1813](ARCHITECTURE.md#L1809-L1813)
+  - [ ] 16.1.4 Resolve WD-004 — Section directory placement, inheritance and extension discovery — [Architecture L1815–L1819](ARCHITECTURE.md#L1815-L1819)
+  - [ ] 16.1.5 Resolve WD-005 — Registry scope and inheritance wire grammar — [Architecture L1821–L1825](ARCHITECTURE.md#L1821-L1825)
+  - [ ] 16.1.6 Resolve WD-006 — Persistent registry identity, aliases and retirement — [Architecture L1827–L1831](ARCHITECTURE.md#L1827-L1831)
+  - [ ] 16.1.7 Resolve WD-007 — Stable Object Identity and relocation — [Architecture L1833–L1837](ARCHITECTURE.md#L1833-L1837)
+  - [ ] 16.1.8 Resolve WD-008 — Cross-container and external reference grammar — [Architecture L1839–L1843](ARCHITECTURE.md#L1839-L1843)
+  - [ ] 16.1.9 Resolve WD-009 — Persisted growth policies and overflow/segment grammar — [Architecture L1845–L1849](ARCHITECTURE.md#L1845-L1849)
+  - [ ] 16.1.10 Resolve WD-010 — FLOAT arithmetic, canonical NaN and extended precision — [Architecture L1851–L1855](ARCHITECTURE.md#L1851-L1855)
+  - [ ] 16.1.11 Resolve WD-011 — Cross-registry canonical compound identity — [Architecture L1857–L1861](ARCHITECTURE.md#L1857-L1861)
+  - [ ] 16.1.12 Resolve WD-012 — Persistent semantic delta — [Architecture L1863–L1867](ARCHITECTURE.md#L1863-L1867)
+  - [ ] 16.1.13 Resolve WD-013 — General encoding registry and composition — [Architecture L1869–L1873](ARCHITECTURE.md#L1869-L1873)
+  - [ ] 16.1.14 Resolve WD-014 — General integrity and digital signature framing — [Architecture L1875–L1879](ARCHITECTURE.md#L1875-L1879)
+  - [ ] 16.1.15 Resolve WD-015 — RowPageDDM grammar — [Architecture L1881–L1885](ARCHITECTURE.md#L1881-L1885)
+  - [ ] 16.1.16 Resolve WD-016 — ColumnarDDM grammar — [Architecture L1887–L1891](ARCHITECTURE.md#L1887-L1891)
+  - [ ] 16.1.17 Resolve WD-017 — KeyValueDDM grammar — [Architecture L1893–L1897](ARCHITECTURE.md#L1893-L1897)
+  - [ ] 16.1.18 Resolve WD-018 — IndexDDM grammar — [Architecture L1899–L1903](ARCHITECTURE.md#L1899-L1903)
+  - [ ] 16.1.19 Resolve WD-019 — SortedRunDDM grammar — [Architecture L1905–L1909](ARCHITECTURE.md#L1905-L1909)
+  - [ ] 16.1.20 Resolve WD-020 — JournalDDM grammar — [Architecture L1911–L1915](ARCHITECTURE.md#L1911-L1915)
+  - [ ] 16.1.21 Resolve WD-021 — EventDDM grammar — [Architecture L1917–L1921](ARCHITECTURE.md#L1917-L1921)
+  - [ ] 16.1.22 Resolve WD-022 — GraphDDM grammar — [Architecture L1923–L1927](ARCHITECTURE.md#L1923-L1927)
+  - [ ] 16.1.23 Resolve WD-023 — SparseDDM grammar — [Architecture L1929–L1933](ARCHITECTURE.md#L1929-L1933)
+  - [ ] 16.1.24 Resolve WD-024 — TimeSeriesDDM grammar — [Architecture L1935–L1939](ARCHITECTURE.md#L1935-L1939)
+  - [ ] 16.1.25 Resolve WD-025 — TensorDDM grammar — [Architecture L1941–L1945](ARCHITECTURE.md#L1941-L1945)
+  - [ ] 16.1.26 Resolve WD-026 — Temporal/extended scalar and dynamic descriptor contexts — [Architecture L1947–L1951](ARCHITECTURE.md#L1947-L1951)
+  - [ ] 16.1.27 Resolve WD-027 — Persistent schema policies and mixed physical layouts — [Architecture L1953–L1957](ARCHITECTURE.md#L1953-L1957)
+  - [ ] 16.1.28 Resolve WD-028 — Snapshot catalog/retention/GC and delta catalogs — [Architecture L1959–L1963](ARCHITECTURE.md#L1959-L1963)
+  - [ ] 16.1.29 Resolve WD-029 — Authenticated reuse, key rotation and Blob chunk mutation — [Architecture L1965–L1969](ARCHITECTURE.md#L1965-L1969)
+  - [ ] 16.1.30 Resolve WD-030 — Function/closure and inert metadata grammar — [Architecture L1971–L1975](ARCHITECTURE.md#L1971-L1975)
+  - [ ] 16.1.31 Resolve WD-031 — Built-in COLOR logical type candidate 0x0A — [Architecture L1977–L1981](ARCHITECTURE.md#L1977-L1981)
+  - [ ] 16.1.32 Resolve WD-032 — COLOR type-aware interpretation of existing LEN slot — [Architecture L1983–L1987](ARCHITECTURE.md#L1983-L1987)
+  - [ ] 16.1.33 Resolve WD-033 — COLOR format, color-space and alpha semantics — [Architecture L1989–L1993](ARCHITECTURE.md#L1989-L1993)
+  - [ ] 16.1.34 Resolve WD-034 — COLOR packed RAM representation independent of wire profile — [Architecture L1995–L1999](ARCHITECTURE.md#L1995-L1999)
+  - [ ] 16.1.35 Resolve WD-035 — Expanded COLOR descriptor semantics and registry evolution — [Architecture L2001–L2005](ARCHITECTURE.md#L2001-L2005)
+  - [ ] 16.1.36 Resolve WD-036 — COLOR RAM planner policy and lookup/lifecycle evidence — [Architecture L2007–L2011](ARCHITECTURE.md#L2007-L2011)
+  - [ ] 16.1.37 Resolve WD-037 — UUID logical type allocation, RFC octet order and wire activation — [Architecture L2013–L2017](ARCHITECTURE.md#L2013-L2017)
+  - [ ] 16.1.38 Resolve WD-038 — UUID generation and optional providers — [Architecture L2019–L2023](ARCHITECTURE.md#L2019-L2023)
+  - [ ] 16.1.39 Resolve WD-039 — UUID packed RAM and exact compression modes — [Architecture L2025–L2029](ARCHITECTURE.md#L2025-L2029)
+  - [ ] 16.1.40 Resolve WD-040 — GRADIENT allocation and existing-framing payload grammar — [Architecture L2031–L2035](ARCHITECTURE.md#L2031-L2035)
+  - [ ] 16.1.41 Resolve WD-041 — GRADIENT geometry, stops, spread, interpolation and hints — [Architecture L2037–L2041](ARCHITECTURE.md#L2037-L2041)
+  - [ ] 16.1.42 Resolve WD-042 — GRADIENT evaluation, generic API and identity — [Architecture L2043–L2047](ARCHITECTURE.md#L2043-L2047)
+  - [ ] 16.1.43 Resolve WD-043 — GRADIENT packed RAM, shared ramps and conformance — [Architecture L2049–L2053](ARCHITECTURE.md#L2049-L2053)
+
+## 17. Historical source traceability
+
+- [x] 17.1 SOURCE §§1–12 traceability — [Architecture L2059–L2061](ARCHITECTURE.md#L2059-L2061)
+  - [x] 17.1.1 Map SOURCE §1 — Project purpose and vision — baseline documentation/traceability — [Architecture L2063–L2067](ARCHITECTURE.md#L2063-L2067)
+  - [x] 17.1.2 Map SOURCE §2 — Project scope — baseline documentation/traceability — [Architecture L2069–L2073](ARCHITECTURE.md#L2069-L2073)
+  - [x] 17.1.3 Map SOURCE §3 — Architectural invariants — baseline documentation/traceability — [Architecture L2075–L2079](ARCHITECTURE.md#L2075-L2079)
+  - [x] 17.1.4 Map SOURCE §4 — Conceptual layers of DDM — baseline documentation/traceability — [Architecture L2081–L2085](ARCHITECTURE.md#L2081-L2085)
+  - [x] 17.1.5 Map SOURCE §5 — Universal DDM Type System — baseline documentation/traceability — [Architecture L2087–L2091](ARCHITECTURE.md#L2087-L2091)
+  - [x] 17.1.6 Map SOURCE §6 — Universal DDM File Header — baseline documentation/traceability — [Architecture L2093–L2097](ARCHITECTURE.md#L2093-L2097)
+  - [x] 17.1.7 Map SOURCE §7 — Registry System — baseline documentation/traceability — [Architecture L2099–L2103](ARCHITECTURE.md#L2099-L2103)
+  - [x] 17.1.8 Map SOURCE §8 — StandardDDM root modes — baseline documentation/traceability — [Architecture L2105–L2109](ARCHITECTURE.md#L2105-L2109)
+  - [x] 17.1.9 Map SOURCE §9 — Complete StandardDDM binary example — baseline documentation/traceability — [Architecture L2111–L2115](ARCHITECTURE.md#L2111-L2115)
+  - [x] 17.1.10 Map SOURCE §10 — List encodings in detail — baseline documentation/traceability — [Architecture L2117–L2121](ARCHITECTURE.md#L2117-L2121)
+  - [x] 17.1.11 Map SOURCE §11 — DDM Schema System — baseline documentation/traceability — [Architecture L2123–L2127](ARCHITECTURE.md#L2123-L2127)
+  - [x] 17.1.12 Map SOURCE §12 — Variable-length data storage — baseline documentation/traceability — [Architecture L2129–L2133](ARCHITECTURE.md#L2129-L2133)
+
+- [x] 17.2 SOURCE §§13–24 traceability — [Architecture L2135–L2137](ARCHITECTURE.md#L2135-L2137)
+  - [x] 17.2.1 Map SOURCE §13 — DDM Encoding Registry — baseline documentation/traceability — [Architecture L2139–L2143](ARCHITECTURE.md#L2139-L2143)
+  - [x] 17.2.2 Map SOURCE §14 — DDM Physical Profiles — baseline documentation/traceability — [Architecture L2145–L2149](ARCHITECTURE.md#L2145-L2149)
+  - [x] 17.2.3 Map SOURCE §15 — StandardDDM — baseline documentation/traceability — [Architecture L2151–L2155](ARCHITECTURE.md#L2151-L2155)
+  - [x] 17.2.4 Map SOURCE §16 — SchemaDDM — baseline documentation/traceability — [Architecture L2157–L2161](ARCHITECTURE.md#L2157-L2161)
+  - [x] 17.2.5 Map SOURCE §17 — PackedDDM — baseline documentation/traceability — [Architecture L2163–L2167](ARCHITECTURE.md#L2163-L2167)
+  - [x] 17.2.6 Map SOURCE §18 — RowPageDDM — baseline documentation/traceability — [Architecture L2169–L2173](ARCHITECTURE.md#L2169-L2173)
+  - [x] 17.2.7 Map SOURCE §19 — ColumnarDDM — baseline documentation/traceability — [Architecture L2175–L2179](ARCHITECTURE.md#L2175-L2179)
+  - [x] 17.2.8 Map SOURCE §20 — KeyValueDDM — baseline documentation/traceability — [Architecture L2181–L2185](ARCHITECTURE.md#L2181-L2185)
+  - [x] 17.2.9 Map SOURCE §21 — IndexDDM — baseline documentation/traceability — [Architecture L2187–L2191](ARCHITECTURE.md#L2187-L2191)
+  - [x] 17.2.10 Map SOURCE §22 — SortedRunDDM — baseline documentation/traceability — [Architecture L2193–L2197](ARCHITECTURE.md#L2193-L2197)
+  - [x] 17.2.11 Map SOURCE §23 — JournalDDM — baseline documentation/traceability — [Architecture L2199–L2203](ARCHITECTURE.md#L2199-L2203)
+  - [x] 17.2.12 Map SOURCE §24 — EventDDM — baseline documentation/traceability — [Architecture L2205–L2209](ARCHITECTURE.md#L2205-L2209)
+
+- [x] 17.3 SOURCE §§25–36 traceability — [Architecture L2211–L2213](ARCHITECTURE.md#L2211-L2213)
+  - [x] 17.3.1 Map SOURCE §25 — GraphDDM — baseline documentation/traceability — [Architecture L2215–L2219](ARCHITECTURE.md#L2215-L2219)
+  - [x] 17.3.2 Map SOURCE §26 — ImmutableDDM — baseline documentation/traceability — [Architecture L2221–L2225](ARCHITECTURE.md#L2221-L2225)
+  - [x] 17.3.3 Map SOURCE §27 — DeltaDDM — baseline documentation/traceability — [Architecture L2227–L2231](ARCHITECTURE.md#L2227-L2231)
+  - [x] 17.3.4 Map SOURCE §28 — LazyDDM — baseline documentation/traceability — [Architecture L2233–L2237](ARCHITECTURE.md#L2233-L2237)
+  - [x] 17.3.5 Map SOURCE §29 — MappedDDM — baseline documentation/traceability — [Architecture L2239–L2243](ARCHITECTURE.md#L2239-L2243)
+  - [x] 17.3.6 Map SOURCE §30 — BlobDDM — baseline documentation/traceability — [Architecture L2245–L2249](ARCHITECTURE.md#L2245-L2249)
+  - [x] 17.3.7 Map SOURCE §31 — SparseDDM — baseline documentation/traceability — [Architecture L2251–L2255](ARCHITECTURE.md#L2251-L2255)
+  - [x] 17.3.8 Map SOURCE §32 — TimeSeriesDDM — baseline documentation/traceability — [Architecture L2257–L2261](ARCHITECTURE.md#L2257-L2261)
+  - [x] 17.3.9 Map SOURCE §33 — TensorDDM — baseline documentation/traceability — [Architecture L2263–L2267](ARCHITECTURE.md#L2263-L2267)
+  - [x] 17.3.10 Map SOURCE §34 — ContainerDDM — baseline documentation/traceability — [Architecture L2269–L2273](ARCHITECTURE.md#L2269-L2273)
+  - [x] 17.3.11 Map SOURCE §35 — Distinguishing profiles, storage semantics, and access policies — baseline documentation/traceability — [Architecture L2275–L2279](ARCHITECTURE.md#L2275-L2279)
+  - [x] 17.3.12 Map SOURCE §36 — Managing metadata and VALUE overflow — baseline documentation/traceability — [Architecture L2281–L2285](ARCHITECTURE.md#L2281-L2285)
+
+- [x] 17.4 SOURCE §§37–48 traceability — [Architecture L2287–L2289](ARCHITECTURE.md#L2287-L2289)
+  - [x] 17.4.1 Map SOURCE §37 — DDM Function System — baseline documentation/traceability — [Architecture L2291–L2295](ARCHITECTURE.md#L2291-L2295)
+  - [x] 17.4.2 Map SOURCE §38 — DDM-IR and Runtime — baseline documentation/traceability — [Architecture L2297–L2301](ARCHITECTURE.md#L2297-L2301)
+  - [x] 17.4.3 Map SOURCE §39 — DDM Compression, Encryption, and Integrity — baseline documentation/traceability — [Architecture L2303–L2307](ARCHITECTURE.md#L2303-L2307)
+  - [x] 17.4.4 Map SOURCE §40 — Canonical Encoding — baseline documentation/traceability — [Architecture L2309–L2313](ARCHITECTURE.md#L2309-L2313)
+  - [x] 17.4.5 Map SOURCE §41 — DDM Optimizer — baseline documentation/traceability — [Architecture L2315–L2319](ARCHITECTURE.md#L2315-L2319)
+  - [x] 17.4.6 Map SOURCE §42 — DDM Analyzer, Validator, and Converter — baseline documentation/traceability — [Architecture L2321–L2325](ARCHITECTURE.md#L2321-L2325)
+  - [x] 17.4.7 Map SOURCE §43 — DDM Database Engine — Overall vision — baseline documentation/traceability — [Architecture L2327–L2331](ARCHITECTURE.md#L2327-L2331)
+  - [x] 17.4.8 Map SOURCE §44 — Database Catalog — baseline documentation/traceability — [Architecture L2333–L2337](ARCHITECTURE.md#L2333-L2337)
+  - [x] 17.4.9 Map SOURCE §45 — DDM DB storage engines — baseline documentation/traceability — [Architecture L2339–L2343](ARCHITECTURE.md#L2339-L2343)
+  - [x] 17.4.10 Map SOURCE §46 — Page Manager — baseline documentation/traceability — [Architecture L2345–L2349](ARCHITECTURE.md#L2345-L2349)
+  - [x] 17.4.11 Map SOURCE §47 — Record Manager — baseline documentation/traceability — [Architecture L2351–L2355](ARCHITECTURE.md#L2351-L2355)
+  - [x] 17.4.12 Map SOURCE §48 — Buffer Pool and Cache — baseline documentation/traceability — [Architecture L2357–L2361](ARCHITECTURE.md#L2357-L2361)
+
+- [x] 17.5 SOURCE §§49–60 traceability — [Architecture L2363–L2365](ARCHITECTURE.md#L2363-L2365)
+  - [x] 17.5.1 Map SOURCE §49 — Transaction System — baseline documentation/traceability — [Architecture L2367–L2371](ARCHITECTURE.md#L2367-L2371)
+  - [x] 17.5.2 Map SOURCE §50 — WAL and Recovery — baseline documentation/traceability — [Architecture L2373–L2377](ARCHITECTURE.md#L2373-L2377)
+  - [x] 17.5.3 Map SOURCE §51 — MVCC and Concurrency — baseline documentation/traceability — [Architecture L2379–L2383](ARCHITECTURE.md#L2379-L2383)
+  - [x] 17.5.4 Map SOURCE §52 — DDM DB Index Engine — baseline documentation/traceability — [Architecture L2385–L2389](ARCHITECTURE.md#L2385-L2389)
+  - [x] 17.5.5 Map SOURCE §53 — DDM Query Language — baseline documentation/traceability — [Architecture L2391–L2395](ARCHITECTURE.md#L2391-L2395)
+  - [x] 17.5.6 Map SOURCE §54 — Query Parser, Binder, and Planner — baseline documentation/traceability — [Architecture L2397–L2401](ARCHITECTURE.md#L2397-L2401)
+  - [x] 17.5.7 Map SOURCE §55 — Query Executor — baseline documentation/traceability — [Architecture L2403–L2407](ARCHITECTURE.md#L2403-L2407)
+  - [x] 17.5.8 Map SOURCE §56 — Database constraints and schema evolution — baseline documentation/traceability — [Architecture L2409–L2413](ARCHITECTURE.md#L2409-L2413)
+  - [x] 17.5.9 Map SOURCE §57 — Database file organization — baseline documentation/traceability — [Architecture L2415–L2419](ARCHITECTURE.md#L2415-L2419)
+  - [x] 17.5.10 Map SOURCE §58 — Database maintenance — baseline documentation/traceability — [Architecture L2421–L2425](ARCHITECTURE.md#L2421-L2425)
+  - [x] 17.5.11 Map SOURCE §59 — Performance goals — baseline documentation/traceability — [Architecture L2427–L2431](ARCHITECTURE.md#L2427-L2431)
+  - [x] 17.5.12 Map SOURCE §60 — Security and safe binary parsing — baseline documentation/traceability — [Architecture L2433–L2437](ARCHITECTURE.md#L2433-L2437)
+
+- [x] 17.6 SOURCE §§61–71 traceability — [Architecture L2439–L2441](ARCHITECTURE.md#L2439-L2441)
+  - [x] 17.6.1 Map SOURCE §61 — Error model — baseline documentation/traceability — [Architecture L2443–L2447](ARCHITECTURE.md#L2443-L2447)
+  - [x] 17.6.2 Map SOURCE §62 — Compatibility and versioning — baseline documentation/traceability — [Architecture L2449–L2453](ARCHITECTURE.md#L2449-L2453)
+  - [x] 17.6.3 Map SOURCE §63 — Proposed project organization — baseline documentation/traceability — [Architecture L2455–L2459](ARCHITECTURE.md#L2455-L2459)
+  - [x] 17.6.4 Map SOURCE §64 — Test strategy — baseline documentation/traceability — [Architecture L2461–L2465](ARCHITECTURE.md#L2461-L2465)
+  - [x] 17.6.5 Map SOURCE §65 — CLI tools — baseline documentation/traceability — [Architecture L2467–L2471](ARCHITECTURE.md#L2467-L2471)
+  - [x] 17.6.6 Map SOURCE §66 — Development phases — baseline documentation/traceability — [Architecture L2473–L2477](ARCHITECTURE.md#L2473-L2477)
+  - [x] 17.6.7 Map SOURCE §67 — Engineering standards — baseline documentation/traceability — [Architecture L2479–L2483](ARCHITECTURE.md#L2479-L2483)
+  - [x] 17.6.8 Map SOURCE §68 — Specification writing rules — baseline documentation/traceability — [Architecture L2485–L2489](ARCHITECTURE.md#L2485-L2489)
+  - [x] 17.6.9 Map SOURCE §69 — Assessing architectural decisions — baseline documentation/traceability — [Architecture L2491–L2495](ARCHITECTURE.md#L2491-L2495)
+  - [x] 17.6.10 Map SOURCE §70 — Final deliverables — baseline documentation/traceability — [Architecture L2497–L2501](ARCHITECTURE.md#L2497-L2501)
+  - [x] 17.6.11 Map SOURCE §71 — DDM's core design manifesto — baseline documentation/traceability — [Architecture L2503–L2507](ARCHITECTURE.md#L2503-L2507)
+
+## 18. Current draft grammar inventory
+
+- [ ] 18.1 BOOTSTRAP-DRAFT.md existing grammar inventory — [Architecture L2513–L2515](ARCHITECTURE.md#L2513-L2515)
+  - [x] 18.1.1 Draft documents Header — baseline documentation/traceability — [Architecture L2517–L2521](ARCHITECTURE.md#L2517-L2521)
+  - [x] 18.1.2 Draft documents Body and access — baseline documentation/traceability — [Architecture L2523–L2527](ARCHITECTURE.md#L2523-L2527)
+  - [x] 18.1.3 Draft documents StandardDDM list-root candidate — baseline documentation/traceability — [Architecture L2529–L2533](ARCHITECTURE.md#L2529-L2533)
+  - [x] 18.1.4 Draft documents PackedDDM scalar sequence candidate — baseline documentation/traceability — [Architecture L2535–L2539](ARCHITECTURE.md#L2535-L2539)
+  - [x] 18.1.5 Draft documents Offset-indexed StandardDDM lists — baseline documentation/traceability — [Architecture L2541–L2545](ARCHITECTURE.md#L2541-L2545)
+  - [x] 18.1.6 Draft documents Schema-directed record sequences — baseline documentation/traceability — [Architecture L2547–L2551](ARCHITECTURE.md#L2547-L2551)
+  - [x] 18.1.7 Draft documents Mixed-profile ContainerDDM candidate — baseline documentation/traceability — [Architecture L2553–L2557](ARCHITECTURE.md#L2553-L2557)
+  - [x] 18.1.8 Draft documents Section-root references — baseline documentation/traceability — [Architecture L2559–L2563](ARCHITECTURE.md#L2559-L2563)
+  - [x] 18.1.9 Draft documents StandardDDM mixed root — baseline documentation/traceability — [Architecture L2565–L2569](ARCHITECTURE.md#L2565-L2569)
+  - [x] 18.1.10 Draft documents Nullable and optional SchemaDDM records — baseline documentation/traceability — [Architecture L2571–L2575](ARCHITECTURE.md#L2571-L2575)
+  - [ ] 18.1.11 Review and ratify applicable grammar in BOOTSTRAP-DRAFT.md — [Architecture L2577–L2581](ARCHITECTURE.md#L2577-L2581)
+
+- [ ] 18.2 FORMAT-1.1.md existing grammar inventory — [Architecture L2583–L2585](ARCHITECTURE.md#L2583-L2585)
+  - [x] 18.2.1 Draft documents Bootstrap and feature envelopes — baseline documentation/traceability — [Architecture L2587–L2591](ARCHITECTURE.md#L2587-L2591)
+  - [x] 18.2.2 Draft documents Nested StandardDDM values — baseline documentation/traceability — [Architecture L2593–L2597](ARCHITECTURE.md#L2593-L2597)
+  - [x] 18.2.3 Draft documents List-root field registry — baseline documentation/traceability — [Architecture L2599–L2603](ARCHITECTURE.md#L2599-L2603)
+  - [x] 18.2.4 Draft documents Additional scalar values — baseline documentation/traceability — [Architecture L2605–L2609](ARCHITECTURE.md#L2605-L2609)
+  - [x] 18.2.5 Draft documents PackedDDM run-length encoded sequence — baseline documentation/traceability — [Architecture L2611–L2615](ARCHITECTURE.md#L2611-L2615)
+  - [x] 18.2.6 Draft documents PackedDDM bit-packed UINT sequence — baseline documentation/traceability — [Architecture L2617–L2621](ARCHITECTURE.md#L2617-L2621)
+  - [x] 18.2.7 Draft documents PackedDDM dictionary sequence — baseline documentation/traceability — [Architecture L2623–L2627](ARCHITECTURE.md#L2623-L2627)
+  - [x] 18.2.8 Draft documents MAP and SET with scalar identities — baseline documentation/traceability — [Architecture L2629–L2633](ARCHITECTURE.md#L2629-L2633)
+  - [x] 18.2.9 Draft documents SchemaDDM defaults — baseline documentation/traceability — [Architecture L2635–L2639](ARCHITECTURE.md#L2635-L2639)
+  - [x] 18.2.10 Draft documents SchemaDDM fixed prefix and offset-indexed tail — baseline documentation/traceability — [Architecture L2641–L2645](ARCHITECTURE.md#L2641-L2645)
+  - [x] 18.2.11 Draft documents Chunked BlobDDM — baseline documentation/traceability — [Architecture L2647–L2651](ARCHITECTURE.md#L2647-L2651)
+  - [x] 18.2.12 Draft documents Authenticated ContainerDDM sections — baseline documentation/traceability — [Architecture L2653–L2657](ARCHITECTURE.md#L2653-L2657)
+  - [x] 18.2.13 Draft documents Canonical value bytes — baseline documentation/traceability — [Architecture L2659–L2663](ARCHITECTURE.md#L2659-L2663)
+  - [x] 18.2.14 Draft documents Persistent snapshot deltas — baseline documentation/traceability — [Architecture L2665–L2669](ARCHITECTURE.md#L2665-L2669)
+  - [x] 18.2.15 Draft documents Dynamic and opaque fields — baseline documentation/traceability — [Architecture L2671–L2675](ARCHITECTURE.md#L2671-L2675)
+  - [x] 18.2.16 Draft documents SchemaDDM capacity slots with overflow storage — baseline documentation/traceability — [Architecture L2677–L2681](ARCHITECTURE.md#L2677-L2681)
+  - [x] 18.2.17 Draft documents SchemaDDM mode 12 with presence and capacity — baseline documentation/traceability — [Architecture L2683–L2687](ARCHITECTURE.md#L2683-L2687)
+  - [x] 18.2.18 Draft documents Authenticated BlobDDM chunks — baseline documentation/traceability — [Architecture L2689–L2693](ARCHITECTURE.md#L2689-L2693)
+  - [x] 18.2.19 Draft documents Document-local custom type registry — baseline documentation/traceability — [Architecture L2695–L2699](ARCHITECTURE.md#L2695-L2699)
+  - [ ] 18.2.20 Review and ratify applicable grammar in FORMAT-1.1.md — [Architecture L2701–L2705](ARCHITECTURE.md#L2701-L2705)
+
+- [ ] 18.3 SCHEMA-CATALOG-1.md existing grammar inventory — [Architecture L2707–L2709](ARCHITECTURE.md#L2707-L2709)
+  - [x] 18.3.1 Draft documents Schema catalog entry format 1 — baseline documentation/traceability — [Architecture L2711–L2715](ARCHITECTURE.md#L2711-L2715)
+  - [ ] 18.3.2 Review and ratify applicable grammar in SCHEMA-CATALOG-1.md — [Architecture L2717–L2721](ARCHITECTURE.md#L2717-L2721)
+
+- [ ] 18.4 IMMUTABLE-STORAGE.md existing grammar inventory — [Architecture L2723–L2725](ARCHITECTURE.md#L2723-L2725)
+  - [x] 18.4.1 Draft documents Snapshot manifest version 1 — baseline documentation/traceability — [Architecture L2727–L2731](ARCHITECTURE.md#L2727-L2731)
+  - [ ] 18.4.2 Review and ratify applicable grammar in IMMUTABLE-STORAGE.md — [Architecture L2733–L2737](ARCHITECTURE.md#L2733-L2737)
+
