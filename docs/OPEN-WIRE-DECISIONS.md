@@ -72,3 +72,27 @@ discarded nonzero bits. Preserve at least one payload bit on signalling NaNs.
 
 These operations do not change serialized data automatically. Independent
 vectors, implementation evidence and a reviewed decision are pending.
+
+### Core 3.1.7.4 · Alternatives reviewed for the 1.1 draft
+
+The following candidate layouts all assume little-endian storage. Precision
+counts the leading bit of normal numbers. Exponents are unbiased normal ranges.
+
+| Candidate | Sign / exponent / fraction | Precision | Exponents | Decision |
+| --- | --- | --- | --- | --- |
+| binary16 | 1 / 5 / 10 | 11 | −14 to 15 | Defer. Narrow range and 9 NaN payload bits. |
+| bfloat16 | 1 / 8 / 7 | 8 | −126 to 127 | Defer. Shares the two-byte extent, retains only 6 NaN payload bits. |
+| binary128 | 1 / 15 / 112 | 113 | −16382 to 16383 | Defer. 111 NaN payload bits and finite values can exceed binary64 canonical capacity. |
+| Variable precision | Explicit sign, exponent and bounded significand | Negotiated | Negotiated | Defer. Requires separate special-value and NaN payload grammar plus bit and work budgets. |
+
+A two-byte length cannot select between the first two formats. Widening
+either to binary32 is exact for finite values. Narrowing can lose payload,
+range or precision. A binary128 or variable-precision implementation would
+also need a reviewed rounding policy and canonical identity for values that
+cannot be widened to binary64. Reject unbounded sizes before allocation.
+
+Keep 1.1 readers rejecting two- and sixteen-byte FLOATs. Preserve four- and
+eight-byte meanings even when an alternative could fit. Require a versioned
+grammar or required feature understood before payload decoding, explicit
+format selection, legacy rejection tests and independent vectors before
+activation. This assessment allocates no identifiers and leaves WD-010 open.
