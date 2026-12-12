@@ -53,3 +53,22 @@ Inherited from [ddm-core](https://github.com/YoungLionOrganization/ddm-core/blob
 COLOR candidate 0x0A reuses the full existing per-value LEN slot as format ID, no extra field or layout; actual extent from descriptor, zero bytes retained. UUID candidate 0x0B actual LEN=16 and RFC octet order. GRADIENT candidate 0x0C actual outer LEN and exact ordered typed stops. Existing 1.0/1.1 meanings unchanged; version/feature negotiation and exact context grammar remain open. Private RAM never defines wire layout. No other new logical type proposals added.
 
 Closure: WD ID, owner/date, alternatives, status, version/profile/context, exact field order/width/units/offset origin/bounds, unknown required/optional policy, old/new compatibility, independent positive/malformed vectors, governing spec revision, core/conformance pins and report, remaining implementation or non-wire work.
+
+## WD-010 · FLOAT operations (open proposal, 3.1.6 and 16.1.10)
+
+[DDM 1.1](../FORMAT-1.1.md#additional-scalar-values) retains type 04 and
+four or eight little-endian bytes. A raw read preserves every bit. Canonical
+identity widens to binary64, merges both zeros and uses 0x7ff8000000000000
+for all NaNs. Numeric comparison treats NaNs as unordered and zeros as equal.
+Canonical byte ordering remains lexicographic. No change to 1.0 readers.
+
+Core 3.1.7 proposes local arithmetic in the wider input format. Round once,
+nearest with ties to even, reporting lost precision, or reject loss in exact
+mode. Check mathematical overflow before rounding. Preserve gradual underflow.
+Reject signalling NaNs and invalid operations, propagate the first quiet NaN
+otherwise, and distinguish finite nonzero division by zero from 0/0. Explicit
+conversion preserves the sign and high fraction bits of NaNs and reports
+discarded nonzero bits. Preserve at least one payload bit on signalling NaNs.
+
+These operations do not change serialized data automatically. Independent
+vectors, implementation evidence and a reviewed decision are pending.
