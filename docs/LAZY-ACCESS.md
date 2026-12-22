@@ -23,3 +23,16 @@ universal API names. [WD-007 and WD-008](OPEN-WIRE-DECISIONS.md) remain open
 for persistent generations and external references. Neither a stale handle
 nor an unresolved ID authorizes external I/O. No proposal here changes how
 older readers interpret a file or approves a grammar.
+
+## Example check
+
+Self-review against DECISIONS.md, the section-root paragraph, nested
+framing, blob rules and open register at `1690407` found no need to
+extend either grammar. With ddm-conformance `589e941` and ddm-core
+`8356104`, run `python3 -B tools/lazy_cases.py /tmp/lazy` in conformance
+after building the scoped adapter as described in its DDM-01 evidence.
+All 19 observations matched, including byte 60 for both failure paths,
+the exclusive read bound 50 for Ali, two explicit cycle hops and zero
+reads on the denied third hop. The roadmap reference check passed with
+`python3 tools/sync_roadmap_refs.py --check`. No independent approval
+or ratification is implied.
