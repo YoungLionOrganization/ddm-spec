@@ -19,3 +19,19 @@ the same files. Case names refer to ddm-conformance tools/mapped_cases.py.
 The case-specific window size, coordination strategy and numeric error
 representation are implementation choices. No persistent revision scheme,
 new feature ID or wire approval is proposed. WD-007 remains open.
+
+## Reconciliation
+
+The [independent oracle](https://github.com/YoungLionOrganization/ddm-conformance/blob/075b2ba/tools/mapped_cases.py)
+and its C++ adapter matched the examples above on Linux with core
+`6df3a1a`, corpus `075b2ba` and this table at `b4b2048`. From the corpus
+run `python3 -B tools/mapped_cases.py ADAPTER CORE_SHA CORPUS_SHA /tmp/mapped.json`
+with the full build revisions. Both the normal and mapping-disabled builds
+passed all 19 cases in both requested modes. M-types used coefficient
+123, exponent −2 and binary32 negative zero 80000000. The observed
+conditional behavior requires cooperating local writers. Windows has no
+conditional commit or explicit directory durability guarantee in this API.
+The API's existing publish operation remains reusable. The new commit
+operation ends its edit on visible success. The spec reference check is
+`python3 tools/sync_roadmap_refs.py --check`. This is a self-review of
+examples, without approval of any new format.
