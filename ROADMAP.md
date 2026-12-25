@@ -236,8 +236,8 @@ Baseline `54794b8c401d15a8049cd33d59e1c215915940d66041fa10e52fe4c601215eaf` (202
 
 - [ ] 10.5 BlobDDM — chunked and authenticated resources — [Architecture L1117–L1119](ARCHITECTURE.md#L1117-L1119)
   - [x] 10.5.1 Document chunk and authenticated draft grammar — baseline documentation/traceability — [Architecture L1121–L1125](ARCHITECTURE.md#L1121-L1125)
-  - [ ] 10.5.2 Freeze codecs and chunk boundaries — [Architecture L1127–L1131](ARCHITECTURE.md#L1127-L1131)
-  - [ ] 10.5.3 Freeze range and resource behavior — [Architecture L1133–L1137](ARCHITECTURE.md#L1133-L1137)
+  - [ ] 10.5.2 Freeze codecs and chunk boundaries — [candidate evidence](docs/BLOB-RANGES.md) — [Architecture L1127–L1131](ARCHITECTURE.md#L1127-L1131)
+  - [ ] 10.5.3 Freeze range and resource behavior — [candidate evidence](docs/BLOB-RANGES.md) — [Architecture L1133–L1137](ARCHITECTURE.md#L1133-L1137)
   - [ ] 10.5.4 Freeze authenticated identity, placement and AAD — [Architecture L1139–L1143](ARCHITECTURE.md#L1139-L1143)
   - [ ] 10.5.5 Resolve chunk mutation, reuse and key rotation — [Architecture L1145–L1149](ARCHITECTURE.md#L1145-L1149)
   - [ ] 10.5.6 Publish independent chunk/provider/auth fixtures — [Architecture L1151–L1155](ARCHITECTURE.md#L1151-L1155)

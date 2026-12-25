@@ -1126,13 +1126,13 @@ Profile 0x10 candidate, mode 10/13.
 
 #### 10.5.2. Freeze codecs and chunk boundaries
 
-Raw/Zstd/LZ4/zlib IDs, stored/logical lengths, CRC32C stored bytes, exact frame consumption.
+Raw/Zstd/LZ4/zlib IDs, stored/logical lengths, CRC32C stored bytes, exact frame consumption. See [1.1 observations](docs/BLOB-RANGES.md).
 
 **Acceptance:** Record exact reviewed rule or explicit blocker, applicable version and old/new compatibility, independent expected cases and verified evidence before checking.
 
 #### 10.5.3. Freeze range and resource behavior
 
-Cross-chunk access, empty/exact-end, checked logical prefix, expansion budget and provider unavailable.
+Cross-chunk access, empty/exact-end, checked logical prefix, expansion budget and provider unavailable. See [DDM-03-S](docs/BLOB-RANGES.md).
 
 **Acceptance:** Record exact reviewed rule or explicit blocker, applicable version and old/new compatibility, independent expected cases and verified evidence before checking.
 
