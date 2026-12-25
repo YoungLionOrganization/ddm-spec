@@ -27,3 +27,7 @@ The standard owns the meaning of bytes across languages. The C++ reference libra
 | [ddm-conformance](https://github.com/YoungLionOrganization/ddm-conformance) | Portable vectors, compatibility evidence and reproducible results |
 
 The brief contains candidate identifiers, layouts and examples. Their final wire assignments require a versioned grammar. The first reader release has owner-approved scope decisions in the decision report. COLOR, UUID and GRADIENT remain proposed wire allocations until reviewed grammar and independent fixtures. A specification milestone closes when a second implementer can derive the expected output or error from the published rule and its examples.
+
+## License
+
+This revision is licensed under the [GNU Lesser General Public License v3.0 only](LICENSE) (`LGPL-3.0-only`), except where separately noted. The LGPL incorporates the [GNU GPL v3](COPYING). Include both texts when redistributing this project.
